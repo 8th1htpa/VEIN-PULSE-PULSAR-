@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEIN · PULSE · PULSAR — Archive & Story Exhibition</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'nebula-purple': '#00e5ff',
+                        'nebula-orange': '#ff5a26',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền không gian đen sâu & tinh vân Cyan Blue chủ đạo - tia sáng đỏ/cam */
+        body {
+            background-color: #030711;
+            color: #e6f9ff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(0, 229, 255, 0.24), transparent 44%),
+                radial-gradient(circle at 82% 78%, rgba(255, 77, 0, 0.17), transparent 44%),
+                radial-gradient(circle at 52% 48%, rgba(14, 165, 233, 0.16), transparent 62%),
+                linear-gradient(122deg, transparent 47%, rgba(255, 94, 46, 0.08) 50%, transparent 53%);
+            background-attachment: fixed;
+        }
+
+        /* Hiệu ứng ánh sao nhẹ + tia quét đỏ/cam mảnh */
+        .starfield {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(1px 1px at 12% 18%, rgba(200,250,255,0.75), transparent),
+                radial-gradient(1.5px 1.5px at 28% 72%, rgba(56,232,255,0.65), transparent),
+                radial-gradient(1px 1px at 45% 32%, rgba(255,255,255,0.75), transparent),
+                radial-gradient(1.5px 1.5px at 68% 15%, rgba(255,120,65,0.65), transparent),
+                radial-gradient(1px 1px at 84% 56%, rgba(125,243,255,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 92% 85%, rgba(255,82,46,0.55), transparent),
+                radial-gradient(1px 1px at 60% 88%, rgba(224,249,255,0.6), transparent),
+                radial-gradient(1px 1px at 8% 82%, rgba(255,115,50,0.5), transparent);
+        }
+
+        /* Chữ gradient vũ trụ: Cyan Blue chủ đạo -> tia đỏ/cam */
+        .text-cosmic-gradient {
+            background: linear-gradient(90deg, #e0fbff, #22d3ee, #ff6a2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Thẻ kính mờ tối (Dark Glassmorphism) với viền Cyan & tia đỏ/cam */
+        .cosmic-card {
+            background: rgba(6, 15, 29, 0.76);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(34, 211, 238, 0.32);
+            box-shadow:
+                0 12px 34px -12px rgba(0, 8, 20, 0.88),
+                0 0 22px rgba(0, 229, 255, 0.10);
+            transition: all 0.3s ease;
+        }
+        .cosmic-card:hover {
+            border-color: rgba(34, 211, 238, 0.62);
+            box-shadow:
+                0 14px 36px -12px rgba(0, 12, 26, 0.92),
+                0 0 26px rgba(0, 229, 255, 0.18),
+                0 0 12px rgba(255, 85, 38, 0.22);
+        }
+
+        /* Ẩn/hiện các phòng */
+        .room-section {
+            display: none;
+            animation: fadeInUp 0.45s ease forwards;
+        }
+        .room-section.active {
+            display: block;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Nút điều hướng đang chọn */
+        .nav-btn.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.26), rgba(255, 77, 0, 0.22));
+            border-color: rgba(103, 232, 249, 0.88);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.38), 0 0 10px rgba(255, 82, 38, 0.28);
+        }
+
+        /* Nút lọc Room 1 */
+        .filter-btn.active {
+            background: linear-gradient(135deg, #06b6d4, #ff5526);
+            color: #ffffff;
+            border-color: rgba(165, 243, 252, 0.7);
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.32);
+        }
+
+        /* Hiệu ứng hover & active cho các node sơ đồ */
+        .diagram-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(6, 18, 34, 0.88);
+            border: 1px solid rgba(34, 211, 238, 0.36);
+            color: #e0f7ff;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.08);
+        }
+        .diagram-node:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(103, 232, 249, 0.85);
+            box-shadow: 0 12px 28px -8px rgba(0, 229, 255, 0.45), 0 0 14px rgba(255, 82, 38, 0.25);
+        }
+        .diagram-node.selected {
+            border-color: #ff6a2b;
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.58), rgba(255, 77, 0, 0.34));
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.42), 0 0 18px rgba(255, 82, 38, 0.42), inset 0 0 16px rgba(103, 232, 249, 0.28);
+            color: #ffffff;
+        }
+
+        /* Hiệu ứng xung năng lượng cho Sơ đồ Pulsar ở Room 2 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            50% { transform: scale(1.12); opacity: 0.3; }
+            100% { transform: scale(0.85); opacity: 0.8; }
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes flow-dash {
+            to { stroke-dashoffset: -24; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .animate-spin-slow {
+            animation: spin-slow 24s linear infinite;
+        }
+        .energy-line {
+            stroke-dasharray: 6 6;
+            animation: flow-dash 1.2s linear infinite;
+        }
+
+        /* Hiệu ứng phát sáng xung quanh khung lời nhắn mở đầu */
+        @keyframes cosmic-border-glow {
+            0%, 100% {
+                box-shadow:
+                    0 0 30px rgba(0, 229, 255, 0.36),
+                    0 0 64px rgba(14, 165, 233, 0.18),
+                    0 0 18px rgba(255, 82, 38, 0.22),
+                    inset 0 0 24px rgba(0, 229, 255, 0.12);
+                border-color: rgba(103, 232, 249, 0.72);
+            }
+            50% {
+                box-shadow:
+                    0 0 42px rgba(0, 229, 255, 0.46),
+                    0 0 86px rgba(255, 82, 38, 0.28),
+                    inset 0 0 30px rgba(255, 106, 43, 0.14);
+                border-color: rgba(255, 118, 64, 0.78);
+            }
+        }
+        .open-note-glow {
+            animation: cosmic-border-glow 5s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng nhịp đập (Pulse) cho chấm tròn xanh–cam cạnh MRT-203 */
+        @keyframes mrt-dot-heartbeat {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 8px rgba(0, 229, 255, 0.7), 0 0 14px rgba(255, 90, 38, 0.35);
+            }
+            14% {
+                transform: scale(1.38);
+                box-shadow: 0 0 18px rgba(0, 229, 255, 1), 0 0 30px rgba(255, 90, 38, 0.85);
+            }
+            28% {
+                transform: scale(1.06);
+                box-shadow: 0 0 10px rgba(0, 229, 255, 0.75), 0 0 16px rgba(255, 90, 38, 0.45);
+            }
+            42% {
+                transform: scale(1.26);
+                box-shadow: 0 0 16px rgba(0, 229, 255, 0.95), 0 0 24px rgba(255, 90, 38, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 8px rgba(0, 229, 255, 0.7), 0 0 14px rgba(255, 90, 38, 0.35);
+            }
+        }
+        .mrt-heartbeat-dot {
+            animation: mrt-dot-heartbeat 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/40 selection:text-white">
+    <div class="starfield"></div>
+
+    <!-- THANH ĐIỀU HƯỚNG -->
+    <header class="sticky top-0 z-50 border-b border-cyan-400/25 bg-[#030711]/85 backdrop-blur-xl shadow-[0_0_24px_rgba(0,229,255,0.12)]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-4">
+            <button onclick="switchRoom('open')" class="flex items-center gap-2.5 text-left group">
+                <span class="mrt-heartbeat-dot w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-cyan-400 to-orange-500 shrink-0"></span>
+                <span class="flex flex-col leading-tight">
+                    <span class="font-serif text-base sm:text-lg tracking-wide text-white group-hover:text-orange-300 transition-colors">
+                        MRT-203 <span class="text-orange-400 font-sans text-xs hidden sm:inline">• Archive</span>
+                    </span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-purple-300/75 font-medium">
+                        AN ORIGINAL CREATIVE PROJECT BY @8TH1.HTPA
+                    </span>
+                </span>
+            </button>
+
+            <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+                <button onclick="switchRoom('open')" id="nav-open" class="nav-btn active px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-purple-500/25 text-purple-200 hover:text-white transition-all whitespace-nowrap">
+                    Open Page
+                </button>
+                <button onclick="switchRoom('room-1')" id="nav-room-1" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-purple-500/25 text-purple-200 hover:text-white transition-all whitespace-nowrap">
+                    Room 01
+                </button>
+                <button onclick="switchRoom('room-2')" id="nav-room-2" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-purple-500/25 text-purple-200 hover:text-white transition-all whitespace-nowrap">
+                    Room 02
+                </button>
+                <button onclick="switchRoom('room-3')" id="nav-room-3" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-purple-500/25 text-purple-200 hover:text-white transition-all whitespace-nowrap">
+                    Room 03
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+
+        <!-- OPEN PAGE: LỜI NHẮN MỞ ĐẦU -->
+        <section id="open" class="room-section active">
+            <!-- Khu vực lời nhắn mở đầu có hiệu ứng phát sáng xung quanh -->
+            <div id="custom-open-page" class="cosmic-card open-note-glow rounded-3xl p-7 sm:p-12 max-w-4xl mx-auto mb-14 relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-orange-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10">
+                    <div class="text-center mb-8">
+                        <span class="inline-block text-[11px] uppercase tracking-[0.28em] text-orange-300 font-semibold">A Little Note Before We Begin</span>
+                        <h2 class="font-serif text-xl sm:text-2xl md:text-3xl text-white mt-3 tracking-wide">
+                            VEIN · PULSE · <span class="text-cosmic-gradient">PULSAR</span>
+                        </h2>
+                        <p class="text-xs uppercase tracking-[0.22em] text-purple-300/80 mt-2">Martin Birthday Project • 20.03</p>
+                        <div class="w-20 h-px bg-gradient-to-r from-transparent via-orange-400/70 to-transparent mx-auto mt-5"></div>
+                    </div>
+
+                    <div class="space-y-4 text-purple-100/85 text-sm sm:text-[15.5px] leading-relaxed font-light text-justify max-w-3xl mx-auto">
+                        <p>Có lẽ đây là một trong những project đặc biệt nhất mà mình từng thực hiện.</p>
+                        <p>VEIN · PULSE · PULSAR bắt đầu từ một ý tưởng, rồi dần trở thành một câu chuyện mà mình đã dành rất nhiều thời gian, tâm sức và cả những suy nghĩ cá nhân để hoàn thiện. Từ những hình ảnh, màu sắc, ý nghĩa cho đến từng chi tiết nhỏ trong concept, mình đều mong muốn mọi thứ có thể kết nối với nhau theo một cách trọn vẹn nhất.</p>
+                        <p>Đây cũng là project sinh nhật cuối cùng mà mình dự định thực hiện trong khoảng thời gian này. Và có lẽ, cũng là project mình đầu tư nhiều chất xám nhất từ trước đến nay. Mình không biết liệu sau lần này sẽ còn cơ hội quay trở lại với những dự án tương tự hay không, cũng chưa thể hứa trước về một cuộc hẹn tiếp theo. Nhưng mình biết rằng, bản thân đã thực sự nghiêm túc và dành rất nhiều tình cảm cho lần thực hiện này.</p>
+                        <p>Mình luôn nghĩ rằng, có những điều dù chỉ xuất hiện trong một khoảng thời gian ngắn vẫn có thể để lại dấu ấn rất lâu. Giống như một tín hiệu từ vũ trụ, có thể đã phát ra từ hàng nghìn năm trước, nhưng đến tận hôm nay mới có người nhận được.</p>
+                        <p>Vì vậy, mình hy vọng VEIN · PULSE · PULSAR cũng sẽ là một tín hiệu nhỏ như thế. Một điều gì đó đủ đặc biệt để mọi người dừng lại, cảm nhận và lưu giữ đôi chút.</p>
+                        <p>Cảm ơn tất cả mọi người đã dành thời gian ghé qua, theo dõi và đón nhận project này. Dù không biết khi nào chúng ta sẽ lại gặp nhau trong một dự án tiếp theo, mình vẫn mong rằng lần trở lại ấy sẽ không quá xa.</p>
+                        <p class="pt-2 text-purple-200">Hẹn gặp lại mọi người vào một dịp gần nhất.</p>
+                        <p class="font-serif italic text-base sm:text-lg text-cosmic-gradient text-center pt-3">
+                            Và trước khi khép lại, mong mọi người hãy cùng mình tận hưởng hành trình lần này nhé!
+                        </p>
+                        <p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-purple-300/75 text-center pt-4">
+                            AN ORIGINAL CREATIVE PROJECT BY @8TH1.HTPA
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Thẻ dẫn nhanh vào từng Room -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                <button onclick="switchRoom('room-1')" class="cosmic-card rounded-2xl p-6 text-left group hover:-translate-y-1">
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-purple-400 font-semibold">Room 01</span>
+                    <h3 class="font-serif text-2xl text-white mt-2 group-hover:text-purple-200 transition-colors">Chú thích & Giải thích</h3>
+                    <p class="text-purple-200/70 text-sm mt-2 leading-relaxed">Giải mã các biểu tượng, nhân vật và yếu tố ẩn dụ bên trong thế giới MRT-203.</p>
+                    <span class="inline-block mt-4 text-xs text-orange-300 group-hover:translate-x-1 transition-transform">Khám phá &rarr;</span>
+                </button>
+
+                <button onclick="switchRoom('room-2')" class="cosmic-card rounded-2xl p-6 text-left group hover:-translate-y-1 border-orange-500/30">
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-orange-400 font-semibold">Room 02</span>
+                    <h3 class="font-serif text-2xl text-white mt-2 group-hover:text-orange-200 transition-colors">Mô hình 3D Sao Neutron</h3>
+                    <p class="text-purple-200/70 text-sm mt-2 leading-relaxed">Không gian mô phỏng 3D tương tác Pulsar, Magnetar và mặt cắt lõi sao neutron.</p>
+                    <span class="inline-block mt-4 text-xs text-orange-300 group-hover:translate-x-1 transition-transform">Mở mô hình &rarr;</span>
+                </button>
+
+                <button onclick="switchRoom('room-3')" class="cosmic-card rounded-2xl p-6 text-left group hover:-translate-y-1">
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-fuchsia-400 font-semibold">Room 03</span>
+                    <h3 class="font-serif text-2xl text-white mt-2 group-hover:text-fuchsia-200 transition-colors">THE MRT-203 FILES</h3>
+                    <p class="text-purple-200/70 text-sm mt-2 leading-relaxed">Đọc trọn vẹn storyline từ Prologue đến Epilogue theo dòng thời gian bí ẩn.</p>
+                    <span class="inline-block mt-4 text-xs text-orange-300 group-hover:translate-x-1 transition-transform">Đọc hồ sơ &rarr;</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ROOM 1: CHÚ THÍCH & GIẢI THÍCH CÁC YẾU TỐ TRONG STORY
+        ================================================================== -->
+        <section id="room-1" class="room-section">
+            <div class="mb-8 sm:mb-10">
+                <span class="text-xs uppercase tracking-[0.25em] text-purple-400">Room 01 / Concept Information & Annotations</span>
+                <h2 class="font-serif text-3xl sm:text-4xl mt-2 text-white">Chú thích & Giải thích</h2>
+                <p class="text-purple-200/75 mt-2 max-w-3xl text-sm sm:text-base text-justify">
+                    Toàn bộ tài liệu giải thích chi tiết về cấu trúc concept <strong>VEIN — PULSE — PULSAR</strong>, bảng tương quan logic, information sheet và bài diễn giải <strong>VEIN: PULSA</strong>.
+                </p>
+            </div>
+
+            <!-- Bộ lọc -->
+            <div class="flex flex-wrap gap-2 mb-8">
+                <button onclick="filterNotes('all', this)" class="filter-btn active px-4 py-1.5 rounded-full text-xs sm:text-sm border border-purple-500/35 text-purple-100 transition-all">Tất cả</button>
+                <button onclick="filterNotes('concept', this)" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-purple-500/35 text-purple-200 hover:text-white transition-all">Concept Information</button>
+                <button onclick="filterNotes('pulsa', this)" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-purple-500/35 text-purple-200 hover:text-white transition-all">VEIN-PULSE-PULSAR (Diễn giải)</button>
+                <button onclick="filterNotes('diagram', this)" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-purple-500/35 text-purple-200 hover:text-white transition-all">Sơ đồ Logic</button>
+            </div>
+
+            <div class="space-y-8">
+                <!-- PHẦN 1: CONCEPT INFORMATION: VEIN — PULSE — PULSAR -->
+                <article class="note-card cosmic-card rounded-3xl p-6 sm:p-10 space-y-6 text-sm sm:text-[15px] text-purple-100/85 leading-relaxed text-justify" data-category="concept">
+                    <div class="border-b border-cyan-400/20 pb-4">
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-orange-400 font-semibold">Phần 01 • Tài liệu</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl text-white mt-1">CONCEPT INFORMATION: VEIN — PULSE — PULSAR</h3>
+                    </div>
+
+                    <!-- 1. Tổng quan cấu trúc concept -->
+                    <div class="space-y-3">
+                        <h4 class="font-serif text-xl text-cyan-200">1. Tổng quan cấu trúc concept</h4>
+                        <p>Concept được xây dựng dựa trên ba thuật ngữ có mối liên hệ về mặt sinh học và vật lý thiên văn: Vein (tĩnh mạch) → Pulse (nhịp đập) → Pulsar (sao xung). Hệ thống này giải thích hành trình hình thành, biểu hiện và lan tỏa năng lượng âm nhạc của Martin (tên tiếng Hàn: Woojoo — 우주, nghĩa là Vũ trụ).</p>
+                        <ul class="space-y-1.5 pl-4 border-l-2 border-cyan-400/50">
+                            <li>- Tầng 1 (Cơ sở bên trong): Vein — Dòng chảy nuôi dưỡng.</li>
+                            <li>- Tầng 2 (Biểu hiện sinh học): Pulse — Nhịp đập và sức sống lan tỏa.</li>
+                            <li>- Tầng 3 (Biểu hiện vĩ mô): Pulsar — Tín hiệu và sự hiện diện trong vũ trụ (Woojoo).</li>
+                        </ul>
+                        <p>Ba tầng tạo thành một chuỗi chuyển hóa: năng lượng được nuôi dưỡng từ bên trong, biểu hiện thành sức sống của một cá thể, sau đó mở rộng thành tín hiệu có khả năng lan tỏa ra không gian.</p>
+                    </div>
+
+                    <!-- 2. Diễn giải chi tiết từng thành phần -->
+                    <div class="space-y-5 pt-4 border-t border-cyan-400/20">
+                        <h4 class="font-serif text-xl text-cyan-200">2. Diễn giải chi tiết từng thành phần</h4>
+                        
+                        <div class="bg-[#061224]/70 border border-cyan-400/25 rounded-2xl p-5 space-y-2.5">
+                            <h5 class="font-serif text-lg text-cyan-300">1. VEIN (Tĩnh mạch)</h5>
+                            <p>- Định nghĩa khoa học: Tĩnh mạch là hệ thống mạch máu có chức năng vận chuyển máu từ các cơ quan trở về tim, duy trì chu trình tuần hoàn. Đây là mắt xích thiết yếu của hệ tuần hoàn: máu phải trở về tim để tiếp tục được bơm đi nuôi dưỡng cơ thể.</p>
+                            <p>- Quy chiếu vào concept (Martin):</p>
+                            <ul class="space-y-1.5 pl-5 list-disc marker:text-cyan-400">
+                                <li>Trái tim đại diện cho tâm hồn và bản chất của Martin.</li>
+                                <li>Dòng máu đại diện cho âm nhạc và đam mê.</li>
+                                <li>Tĩnh mạch tượng trưng cho hành trình đưa âm nhạc trở về bên trong thông qua những gì Martin nghe, học hỏi, luyện tập và trải nghiệm.</li>
+                            </ul>
+                            <p>- Ý nghĩa: Cũng giống như việc máu liên tục trở về tim để duy trì sự sống, âm nhạc và đam mê là dòng chảy ngầm nuôi dưỡng tư duy, cảm xúc và tinh thần của Martin. Đó không phải là nguồn cảm hứng nhất thời, mà là một chu trình liên tục được tích lũy và duy trì từ bên trong.</p>
+                        </div>
+
+                        <div class="bg-[#061224]/70 border border-sky-400/25 rounded-2xl p-5 space-y-2.5">
+                            <h5 class="font-serif text-lg text-sky-300">02. PULSE (Nhịp đập)</h5>
+                            <p>- Định nghĩa khoa học: Mạch đập là sự giãn nở theo nhịp của thành động mạch dưới tác động của áp lực máu được tim bơm đi. Có thể cảm nhận mạch ở nhiều vị trí trên cơ thể như cổ tay, cổ, bẹn hoặc mu bàn chân. Đây là một trong những dấu hiệu sinh tồn cơ bản, phản ánh hoạt động tuần hoàn của cơ thể.</p>
+                            <p>- Quy chiếu vào concept (Martin):</p>
+                            <ul class="space-y-1.5 pl-5 list-disc marker:text-sky-400">
+                                <li>Khi dòng chảy âm nhạc và đam mê (Vein) được tích lũy, chúng chuyển hóa thành nguồn năng lượng thúc đẩy Martin sáng tạo và biểu hiện bản thân.</li>
+                                <li>Mỗi điểm bắt mạch trên cơ thể tượng trưng cho một phương thức biểu đạt khác nhau: sáng tác, sản xuất âm nhạc, rap và vũ đạo.</li>
+                                <li>Sự nhạy bén với nhịp điệu (beat/groove) chính là một trong những biểu hiện rõ nét nhất của nhịp đập ấy.</li>
+                            </ul>
+                            <p>- Ý nghĩa: Nếu Vein là nguồn nuôi dưỡng âm thầm bên trong, thì Pulse là biểu hiện hữu hình của nguồn năng lượng đó. Đam mê không còn nằm yên trong nội tâm mà đã chuyển hóa thành nhịp sống hiện hữu, thể hiện qua cách Martin cảm nhận âm nhạc, sáng tạo và biểu diễn. Mỗi hoạt động là một nhịp đập riêng, cùng tạo nên sức sống của một cá thể.</p>
+                        </div>
+
+                        <div class="bg-[#061224]/70 border border-orange-500/25 rounded-2xl p-5 space-y-2.5">
+                            <h5 class="font-serif text-lg text-orange-300">03. PULSAR (Sao xung) & Mối liên kết với tên gọi WOOJOO</h5>
+                            <p>- Cơ sở từ tên riêng: Martin có tên tiếng Hàn là Woojoo (우주), mang nghĩa trực tiếp là "Vũ trụ".</p>
+                            <p>- Định nghĩa thiên văn học: Pulsar (sao xung) là một loại sao neutron có từ trường cực mạnh và tốc độ quay rất nhanh. Do trục từ trường không trùng với trục quay, các chùm bức xạ phát ra từ hai cực từ sẽ quét qua không gian theo chu kỳ, tương tự ánh sáng từ một ngọn hải đăng. Mỗi khi chùm bức xạ hướng về phía Trái Đất, các nhà thiên văn học có thể ghi nhận một xung tín hiệu đều đặn.</p>
+                            <p>- Tên gọi Pulsar bắt nguồn từ thuật ngữ pulsating radio source, có liên hệ với từ Pulse. Tuy nhiên, khác với nhịp mạch sinh học được tạo ra bởi hoạt động co bóp của tim, nhịp xung của pulsar bắt nguồn từ chuyển động quay của sao neutron.</p>
+                            <p>- Quy chiếu vào concept (Martin):</p>
+                            <ul class="space-y-1.5 pl-5 list-disc marker:text-orange-400">
+                                <li>Nếu Martin là Woojoo (Vũ trụ), thì Pulsar chính là hình tượng thiên thể đại diện cho sự hiện diện và nguồn năng lượng bên trong vũ trụ ấy.</li>
+                                <li>Pulse là nhịp đập ở quy mô một cơ thể người; Pulsar là hình ảnh mở rộng của nhịp đập đó ở quy mô vũ trụ.</li>
+                                <li>Cũng như một sao xung liên tục phát ra tín hiệu có chu kỳ và có thể được nhận diện từ khoảng cách rất xa, âm nhạc của Martin mang theo nguồn năng lượng có khả năng vượt khỏi phạm vi cá nhân để chạm đến những người nghe ở những không gian khác nhau.</li>
+                            </ul>
+                            <p>- Ý nghĩa: Nếu Vein là dòng chảy nuôi dưỡng và Pulse là sức sống được biểu hiện, thì Pulsar là giai đoạn năng lượng vượt khỏi giới hạn của một cơ thể để trở thành tín hiệu lan tỏa trong vũ trụ. Hình tượng này khẳng định sự bền bỉ, tính nhận diện và sức lan tỏa của âm nhạc Martin: một nguồn tín hiệu không ngừng phát đi, dù khoảng cách có xa đến đâu.</p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Bảng tổng hợp mối tương quan -->
+                    <div class="space-y-3 pt-4 border-t border-cyan-400/20">
+                        <h4 class="font-serif text-xl text-cyan-200">3. Bảng tổng hợp mối tương quan</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-cyan-400/25">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead class="bg-cyan-950/50 text-orange-300 uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Yếu tố</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Thuộc tính gốc</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Đại diện trong concept</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Cấp độ</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Vai trò trong hệ thống</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-cyan-400/20 bg-[#050d1a]/60">
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-cyan-300">Vein</td>
+                                        <td class="p-3.5">Hệ tuần hoàn (Đường dẫn máu về tim)</td>
+                                        <td class="p-3.5">Âm nhạc và đam mê</td>
+                                        <td class="p-3.5">Vi mô (Bên trong)</td>
+                                        <td class="p-3.5">Nguồn nuôi: Dẫn năng lượng trở về, nuôi dưỡng trái tim và nội tâm.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-sky-300">Pulse</td>
+                                        <td class="p-3.5">Sinh học (Nhịp mạch)</td>
+                                        <td class="p-3.5">Sức sống và nhịp điệu</td>
+                                        <td class="p-3.5">Cá nhân (Cơ thể)</td>
+                                        <td class="p-3.5">Chuyển hóa: Biến năng lượng bên trong thành sức sống và những biểu hiện cụ thể.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-orange-300">Pulsar</td>
+                                        <td class="p-3.5">Thiên văn (Sao neutron phát xung)</td>
+                                        <td class="p-3.5">Sự lan tỏa trong Woojoo (Vũ trụ)</td>
+                                        <td class="p-3.5">Vĩ mô (Không gian)</td>
+                                        <td class="p-3.5">Mở rộng: Phóng chiếu nhịp đập thành tín hiệu có chu kỳ, bền bỉ giữa vũ trụ.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 4. Đặc điểm thú vị & cách gắn vào information sheet của concept -->
+                    <div class="space-y-3 pt-4 border-t border-cyan-400/20">
+                        <h4 class="font-serif text-xl text-cyan-200">4. Đặc điểm thú vị & cách gắn vào information sheet của concept</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-cyan-400/25">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead class="bg-cyan-950/50 text-orange-300 uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Hiện tượng</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Nội dung khoa học</th>
+                                        <th class="p-3.5 border-b border-cyan-400/25">Ẩn dụ trong concept</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-cyan-400/20 bg-[#050d1a]/60">
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-orange-300">Hiệu ứng ngọn hải đăng (Lighthouse Model)</td>
+                                        <td class="p-3.5">Do trục từ trường lệch với trục quay, các chùm bức xạ quét qua không gian theo chu kỳ. Khi chùm bức xạ hướng về Trái Đất, chúng ta ghi nhận được những xung tín hiệu đều đặn.</td>
+                                        <td class="p-3.5">Mỗi sản phẩm âm nhạc là một lần tín hiệu được phát đi và chạm đến người nghe, giống như ánh sáng hải đăng quét qua không gian.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-sky-300">Độ chính xác của sao xung</td>
+                                        <td class="p-3.5">Một số sao xung mili giây có chu kỳ quay cực kỳ ổn định, có thể được sử dụng trong các nghiên cứu đo thời gian chính xác và định vị thiên văn. Ý tưởng sử dụng tín hiệu sao xung làm mốc định vị cũng xuất hiện trong các bản đồ tham chiếu trên tàu Pioneer và Voyager.</td>
+                                        <td class="p-3.5">Âm nhạc trở thành một điểm tựa định hướng, đại diện cho nhịp điệu bền bỉ và sự hiện diện có thể nhận diện qua thời gian.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-cyan-300">Sao xung tái sinh (Recycled Pulsars)</td>
+                                        <td class="p-3.5">Trong hệ sao đôi, sao neutron có thể nhận vật chất từ sao đồng hành thông qua quá trình bồi tụ. Vật chất này truyền mô-men động lượng, khiến sao neutron quay nhanh trở lại.</td>
+                                        <td class="p-3.5">Một nguồn năng lượng được nuôi dưỡng liên tục có thể tạo ra những nhịp điệu mạnh mẽ hơn, tượng trưng cho quá trình Martin tiếp nhận trải nghiệm và không ngừng phát triển.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3.5 font-semibold text-orange-300">Glitches (Cú giật chu kỳ)</td>
+                                        <td class="p-3.5">Phần lớn sao xung có tốc độ quay chậm dần theo thời gian. Tuy nhiên, một số sao xung trải qua hiện tượng tăng tốc đột ngột trong thời gian ngắn, sau đó dần hồi phục về trạng thái ổn định.</td>
+                                        <td class="p-3.5">Khoảnh khắc bùng nổ bất ngờ trong âm nhạc, những cao trào phá vỡ nhịp điệu quen thuộc trước khi trở lại với dòng chảy ổn định.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 5. Thông điệp cốt lõi (Core Meaning) -->
+                    <div class="space-y-3 pt-4 border-t border-cyan-400/20">
+                        <h4 class="font-serif text-xl text-cyan-200">5. Thông điệp cốt lõi (Core Meaning)</h4>
+                        <p>Concept được xây dựng như một chuỗi nhân – quả liền mạch:</p>
+                        <p class="border-l-2 border-orange-400 pl-4 italic text-cyan-50">Không có dòng chảy đam mê (Vein) sẽ không có sức sống (Pulse). Và khi sức sống ấy vượt khỏi giới hạn của một cá thể, trong bản thể mang tên Vũ trụ (Woojoo), nó vận hành và tỏa sáng như một ngôi sao xung (Pulsar) — đều đặn, bền bỉ và không ngừng phát tín hiệu.</p>
+                        <p>Từ một dòng chảy âm thầm bên trong, đến nhịp đập hiện hữu trên cơ thể, rồi trở thành tín hiệu vươn xa giữa vũ trụ, hành trình ấy chính là cách âm nhạc và đam mê của Martin được hình thành, biểu hiện và lan tỏa.</p>
+                        <p class="text-xs italic text-cyan-200/75">Lưu ý: Phần định nghĩa và hiện tượng thiên văn học dựa trên kiến thức khoa học; phần liên hệ với Martin là diễn giải sáng tạo và hệ thống ẩn dụ của concept.</p>
+                    </div>
+                </article>
+
+                <!-- PHẦN 2: VEIN-PULSE-PULSAR (DIỄN GIẢI) -->
+                <article class="note-card cosmic-card rounded-3xl p-6 sm:p-10 space-y-4 text-sm sm:text-[15.5px] text-purple-100/85 leading-relaxed text-justify" data-category="pulsa">
+                    <div class="border-b border-cyan-400/20 pb-4 mb-4">
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-orange-400 font-semibold">Phần 02 • Diễn giải</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl text-white mt-1">VEIN-PULSE-PULSAR</h3>
+                        <p class="text-xs uppercase tracking-[0.2em] text-cyan-300/80 mt-2">The journey of an inner universe</p>
+                    </div>
+
+                    <p>Trung tâm của toàn bộ concept này là <strong>Martin</strong> — tên tiếng Hàn <strong>Woojoo (우주)</strong>, nghĩa là <strong>"Vũ trụ"</strong>.</p>
+                    <p>Ở Martin, con người và nguồn năng lượng bên trong không tồn tại như hai thực thể tách biệt. Nếu trái tim đại diện cho tâm hồn và bản chất của cậu, thì âm nhạc và đam mê chính là dòng máu âm thầm chảy bên trong, liên tục nuôi dưỡng tư duy, cảm xúc và tinh thần ấy.</p>
+                    <p>Từ điểm khởi đầu đó, <strong>VEIN · PULSE · PULSAR</strong> được hình thành như một hành trình chuyển hóa năng lượng, kết nối ba tầng ý nghĩa từ bên trong một cơ thể đến sự hiện diện giữa vũ trụ.</p>
+                    <p><strong class="text-cyan-300">Đầu tiên là VEIN (Tĩnh mạch) — nguồn dẫn của sự sống.</strong></p>
+                    <p>Trong cơ thể con người, tĩnh mạch đảm nhận vai trò đưa máu trở về tim, duy trì vòng tuần hoàn không ngừng nghỉ. Trong thế giới của Martin, Vein là hình ảnh ẩn dụ cho dòng chảy âm nhạc và đam mê được tích lũy qua từng trải nghiệm, những gì cậu lắng nghe, học hỏi và cảm nhận.</p>
+                    <p>Nếu trái tim là nơi đại diện cho bản chất của một con người, thì dòng chảy ấy chính là thứ nuôi dưỡng và làm nên bản chất đó. Âm nhạc không đơn thuần là điều Martin tạo ra, mà còn là một phần không thể tách rời trong quá trình cậu hình thành và phát triển.</p>
+                    <p><strong class="text-sky-300">Tiếp nối Vein là PULSE (Nhịp đập) — biểu hiện của sức sống.</strong></p>
+                    <p>Khi dòng chảy được nuôi dưỡng bên trong, năng lượng không còn nằm yên mà bắt đầu lan tỏa, tạo nên những nhịp đập hiện hữu trên toàn cơ thể.</p>
+                    <p>Với Martin, đó là khoảnh khắc đam mê được chuyển hóa thành hành động và sự sáng tạo. Mỗi nhịp đập có thể mang một hình hài khác nhau: từ sáng tác, sản xuất âm nhạc đến rap và vũ đạo. Sự nhạy bén với beat/groove, nguồn năng lượng trên sân khấu hay khả năng truyền tải cảm xúc đều là những biểu hiện của sức sống ấy.</p>
+                    <p>Nếu Vein là điều âm thầm tồn tại bên trong, thì Pulse chính là cách thế giới có thể cảm nhận được sự tồn tại đó.</p>
+                    <p><strong class="text-orange-300">Và cuối cùng, PULSAR (Sao xung) — khi nhịp đập vượt khỏi giới hạn của một cơ thể.</strong></p>
+                    <p>Trong thiên văn học, pulsar là một loại sao neutron có tốc độ quay rất nhanh, phát ra những chùm bức xạ điện từ theo chu kỳ ổn định. Những tín hiệu ấy quét qua không gian và có thể được nhận diện từ khoảng cách rất xa.</p>
+                    <p>Đây cũng chính là điểm giao thoa đặc biệt giữa Martin và Woojoo — Vũ trụ. Nếu Pulse là nhịp đập của một cá thể, thì Pulsar là hình ảnh mở rộng của nhịp đập ấy giữa không gian bao la. Một nguồn năng lượng không chỉ tồn tại cho riêng mình, mà còn liên tục phát đi những tín hiệu để kết nối với thế giới bên ngoài.</p>
+                    <p>Ở đó, âm nhạc của Martin không còn đơn thuần là một phần của bản thân cậu. Nó trở thành những tín hiệu vượt qua khoảng cách, chạm đến những người chưa từng gặp cậu, nhưng vẫn có thể cảm nhận được nguồn năng lượng mà cậu truyền tải.</p>
+                    <p>Sự tương đồng ấy còn được thể hiện qua những đặc tính kỳ thú của sao xung: từ hiệu ứng ngọn hải đăng khiến tín hiệu liên tục quét qua không gian, độ chính xác đáng kinh ngạc của chu kỳ quay, khả năng tăng tốc trở lại nhờ quá trình bồi tụ vật chất trong hệ sao đôi, cho đến những cú tăng tốc đột ngột mang tên <em>glitches</em>.</p>
+                    <p>Mỗi hiện tượng đều mở ra một cách diễn giải khác nhau về sức sống, sự bền bỉ và những khoảnh khắc bùng nổ của âm nhạc.</p>
+                    <p class="pt-2 font-serif italic text-base sm:text-lg text-cosmic-gradient">Từ một dòng chảy âm thầm, đến nhịp đập hiện hữu, rồi trở thành tín hiệu giữa vũ trụ — đó là hành trình của VEIN · PULSE · PULSAR.</p>
+                    <p>Không có dòng chảy đam mê (<em>Vein</em>) sẽ không có sức sống (<em>Pulse</em>). Và khi sức sống ấy vượt khỏi giới hạn của một cá thể, trong bản thể mang tên Vũ trụ (<em>Woojoo</em>), nó vận hành và tỏa sáng như một ngôi sao xung (<em>Pulsar</em>) — đều đặn, bền bỉ và không ngừng phát tín hiệu.</p>
+                </article>
+
+                <!-- PHẦN 3: SƠ ĐỒ CONCEPT & LOGIC TƯƠNG TÁC (chuyển từ Room 02 sang) -->
+                <article class="note-card" data-category="diagram">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <!-- Khu vực Sơ đồ Constellation / Energy Flow -->
+                        <div class="lg:col-span-7 cosmic-card rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+                            <div class="absolute bottom-0 right-0 w-60 h-60 bg-orange-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                            <!-- Vòng quỹ đạo trang trí -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-30" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+                                <circle cx="300" cy="300" r="220" fill="none" stroke="url(#gradOrbit)" stroke-width="1" stroke-dasharray="4 8" class="origin-center animate-spin-slow"/>
+                                <defs>
+                                <linearGradient id="gradOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00e5ff"/>
+                                    <stop offset="65%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#ff5526"/>
+                                </linearGradient>
+                            </defs>
+                            </svg>
+
+                            <div class="relative z-10 flex flex-col items-center space-y-5">
+                                <!-- Nút Tổng Quan -->
+                                <button onclick="selectNode('overview')" id="node-overview" class="diagram-node selected w-full max-w-sm p-4 rounded-2xl text-center cursor-pointer">
+                                    <span class="text-[10px] uppercase tracking-[0.25em] text-cyan-300 font-semibold">Martin Birthday Concept • 20.03</span>
+                                    <h3 class="font-serif text-xl mt-1">VEIN · PULSE · PULSAR</h3>
+                                    <p class="text-[11px] text-cyan-100/75 mt-1">From the flow within, to a signal across the universe</p>
+                                </button>
+
+                                <!-- Đường dẫn SVG năng lượng 1 -->
+                                <svg class="w-6 h-8 overflow-visible" viewBox="0 0 24 32">
+                                    <line x1="12" y1="0" x2="12" y2="32" stroke="#22d3ee" stroke-width="2" class="energy-line"/>
+                                </svg>
+
+                                <!-- PHASE 01: VEIN -->
+                                <button onclick="selectNode('vein')" id="node-vein" class="diagram-node w-full max-w-md p-4 rounded-2xl text-center cursor-pointer relative">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>
+                                        <span class="text-[10px] uppercase tracking-widest text-cyan-300 font-semibold">Phase 01 • The Source</span>
+                                    </div>
+                                    <h4 class="font-serif text-lg mt-1">VEIN — Dòng chảy nuôi dưỡng</h4>
+                                    <p class="text-[11px] text-cyan-100/75 mt-0.5">Trái tim (Nội tâm) &larr; Dòng máu (Âm nhạc & Đam mê)</p>
+                                </button>
+
+                                <!-- Đường dẫn SVG năng lượng 2 -->
+                                <svg class="w-6 h-8 overflow-visible" viewBox="0 0 24 32">
+                                    <line x1="12" y1="0" x2="12" y2="32" stroke="#38bdf8" stroke-width="2" class="energy-line"/>
+                                </svg>
+
+                                <!-- PHASE 02.1: PULSE -->
+                                <button onclick="selectNode('pulse')" id="node-pulse" class="diagram-node w-full max-w-md p-4 rounded-2xl text-center cursor-pointer relative">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+                                        <span class="text-[10px] uppercase tracking-widest text-cyan-200 font-semibold">Phase 02.1 • Cầu nối sự sống</span>
+                                    </div>
+                                    <h4 class="font-serif text-lg mt-1">PULSE — Nhịp đập hiện hữu</h4>
+                                    <p class="text-[11px] text-cyan-100/75 mt-0.5">Sáng tác • Sản xuất • Hát • Rap • Vũ đạo</p>
+                                </button>
+
+                                <!-- Đường dẫn SVG năng lượng 3 -->
+                                <svg class="w-6 h-8 overflow-visible" viewBox="0 0 24 32">
+                                    <line x1="12" y1="0" x2="12" y2="32" stroke="#ff6a2b" stroke-width="2" class="energy-line"/>
+                                </svg>
+
+                                <!-- PHASE 02.2: PULSAR -->
+                                <div class="relative w-full max-w-md flex justify-center">
+                                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-400/30 via-sky-500/20 to-orange-500/30 blur-md animate-pulse-ring pointer-events-none"></div>
+                                    <button onclick="selectNode('pulsar')" id="node-pulsar" class="diagram-node relative w-full p-5 rounded-2xl text-center cursor-pointer border-cyan-300/60">
+                                        <span class="text-[10px] uppercase tracking-widest text-orange-300 font-semibold">Phase 02.2 • The Signal of Woojoo</span>
+                                        <h4 class="font-serif text-xl mt-1 text-white">PULSAR — Tín hiệu giữa vũ trụ</h4>
+                                        <p class="text-[11px] text-cyan-100/80 mt-1">Martin × Woojoo (우주) × Sao xung phát xạ</p>
+                                    </button>
+                                </div>
+
+                                <!-- Nhánh 4 hiện tượng thiên văn -->
+                                <div class="w-full pt-4 border-t border-cyan-400/20">
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                        <button onclick="selectNode('lighthouse')" id="node-lighthouse" class="diagram-node p-3 rounded-xl text-center cursor-pointer">
+                                            <span class="text-[9px] text-orange-400 block font-semibold">01</span>
+                                            <span class="text-xs font-medium mt-0.5 block">Lighthouse</span>
+                                        </button>
+                                        <button onclick="selectNode('precision')" id="node-precision" class="diagram-node p-3 rounded-xl text-center cursor-pointer">
+                                            <span class="text-[9px] text-fuchsia-400 block font-semibold">02</span>
+                                            <span class="text-xs font-medium mt-0.5 block">Precision</span>
+                                        </button>
+                                        <button onclick="selectNode('recycled')" id="node-recycled" class="diagram-node p-3 rounded-xl text-center cursor-pointer">
+                                            <span class="text-[9px] text-purple-400 block font-semibold">03</span>
+                                            <span class="text-xs font-medium mt-0.5 block">Recycled</span>
+                                        </button>
+                                        <button onclick="selectNode('glitches')" id="node-glitches" class="diagram-node p-3 rounded-xl text-center cursor-pointer">
+                                            <span class="text-[9px] text-orange-400 block font-semibold">04</span>
+                                            <span class="text-xs font-medium mt-0.5 block">Glitches</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Nút Thông điệp-->
+                                <button onclick="selectNode('core-message')" id="node-core-message" class="diagram-node w-full max-w-sm p-3.5 rounded-2xl border-dashed border-orange-400/50 text-center cursor-pointer mt-2">
+                                    <span class="text-[10px] uppercase tracking-widest text-orange-300/90">Core Message</span>
+                                    <h4 class="font-serif text-base mt-0.5">Thông điệp cốt lõi</h4>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực hiển thị chi tiết -->
+                        <div class="lg:col-span-5 cosmic-card rounded-3xl p-7 sm:p-8 border-cyan-300/45 bg-gradient-to-br from-[#06182c]/92 via-[#071224]/92 to-[#220d09]/92 sticky top-24">
+                            <span id="detail-badge" class="text-[11px] uppercase tracking-[0.2em] text-cyan-300 font-semibold">Concept Overview</span>
+                            <h3 id="detail-title" class="font-serif text-2xl sm:text-3xl mt-2 mb-4 text-white">VEIN · PULSE · PULSAR</h3>
+                            <div id="detail-content" class="text-cyan-50/85 text-sm sm:text-[15px] leading-relaxed space-y-4 font-light text-justify">
+                                <p>Concept được xây dựng dựa trên ba thuật ngữ có mối liên hệ chặt chẽ về mặt sinh học và thiên văn học: <strong>Vein (Tĩnh mạch) – Pulse (Nhịp đập) – Pulsar (Sao xung)</strong>, diễn giải hành trình hình thành, chuyển hóa và lan tỏa năng lượng âm nhạc của <strong>Martin (Woojoo – 우주)</strong>, mang ý nghĩa là Vũ trụ.</p>
+                                <p>Toàn bộ concept chia thành hai giai đoạn chính: <strong>PHASE 01 – VEIN</strong> (nguồn năng lượng nuôi dưỡng từ bên trong) và <strong>PHASE 02 – PULSAR</strong> (năng lượng chuyển hóa thành sức sống và lan tỏa thành tín hiệu giữa vũ trụ).</p>
+                                <p class="text-orange-300/90 italic text-sm border-l-2 border-orange-500 pl-3">PULSE đóng vai trò cầu nối giữa hai giai đoạn: từ dòng chảy bên trong đến nhịp đập hiện hữu, trước khi mở rộng thành tín hiệu giữa không gian.</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ROOM 2: MÔ HÌNH 3D SAO NEUTRON (PULSAR / MAGNETAR)
+        ================================================================== -->
+        <section id="room-2" class="room-section">
+            <div class="mb-6 sm:mb-8">
+                <span class="text-xs uppercase tracking-[0.25em] text-orange-400/90">Room 02 / Interactive 3D Simulation</span>
+                <h2 class="font-serif text-3xl sm:text-4xl mt-2 text-white">Mô hình 3D Sao Neutron</h2>
+                <p class="text-purple-200/75 mt-2 max-w-3xl text-sm sm:text-base">
+                    Mô phỏng 3D tương tác trực tiếp các chế độ <span class="text-cyan-300 font-medium">Pulsar</span>, <span class="text-rose-300 font-medium">Magnetar</span> và <span class="text-amber-300 font-medium">Cắt lớp lõi</span>. Kéo để xoay, cuộn để phóng to, nhấn <span class="text-orange-300 font-mono">Space</span> để tạm dừng.
+                </p>
+            </div>
+
+            <!-- Mô hình 3D Sao Neutron (Pulsar / Magnetar) -->
+            <div class="cosmic-card rounded-3xl p-3 sm:p-5 border-cyan-300/40 relative overflow-hidden">
+                <div class="relative w-full h-[68vh] min-h-[540px] max-h-[820px] rounded-2xl overflow-hidden border border-cyan-400/30 bg-[#02040a] shadow-[0_0_28px_rgba(0,229,255,0.14)]">
+                    <iframe id="neutron-3d-frame" title="Mô hình 3D Sao Neutron (Pulsar / Magnetar)" class="w-full h-full border-0" allow="fullscreen"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ROOM 3: STORYLINE (THE MRT-203 FILES)
+        ================================================================== -->
+        <section id="room-3" class="room-section">
+            <div class="mb-8 sm:mb-12">
+                <span class="text-xs uppercase tracking-[0.25em] text-orange-400/90">Room 03 / A Sci-Fi Mystery • VEIN — PULSE — PULSAR</span>
+                <h2 class="font-serif text-3xl sm:text-5xl mt-2 text-white">THE MRT-203 FILES</h2>
+                <p class="text-orange-300/90 italic mt-2 text-sm sm:text-base">"Somewhere in the universe, something is still beating."</p>
+            </div>
+
+            <!-- Toàn bộ storyline hiển thị liền mạch như bản gốc -->
+            <article class="cosmic-card rounded-3xl p-6 sm:p-10 md:p-14 max-w-4xl mx-auto text-sm sm:text-base text-purple-100/85 leading-relaxed space-y-4 text-justify">
+                
+                <!-- PROLOGUE -->
+                <div class="pt-2 pb-1">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-400">Prologue</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">THE FIRST SIGNAL</h3>
+                    <p class="text-xs uppercase tracking-widest text-purple-300/70 mt-1">20:03 UTC. Deep Space Observation Station. Earth.</p>
+                </div>
+                <p>Vũ trụ chưa bao giờ thực sự im lặng. Chỉ là con người chưa tìm ra cách lắng nghe tất cả những gì nó đang cố gắng truyền tải.</p>
+                <p>Trong hàng triệu tín hiệu được thu nhận mỗi ngày, phần lớn chỉ là những dao động vô nghĩa, nhiễu nền hoặc những hiện tượng thiên văn đã được ghi nhận. Nhưng vào một ngày tưởng chừng như bình thường, một đài quan sát không gian bất ngờ tiếp nhận được một tín hiệu chưa từng xuất hiện trong bất kỳ cơ sở dữ liệu nào.</p>
+                <p>Ban đầu, nó chỉ là một dao động rất nhỏ trên màn hình giám sát. Một đường tín hiệu mảnh xuất hiện, gần như bị nhấn chìm giữa hàng nghìn biến động khác.</p>
+                <p class="italic text-purple-200/90">"Tiến sĩ, chúng ta vừa nhận được một tín hiệu bất thường."</p>
+                <p class="italic text-purple-200/90">"Đến từ đâu?"</p>
+                <p class="italic text-purple-200/90">"Chưa thể xác định được. Nó nằm ngoài vùng dữ liệu đã phân loại. Tôi nghĩ chúng ta nên kiểm tra lại."</p>
+                <p>Màn hình được phóng lớn. Một chuỗi dao động xuất hiện, lặp lại theo những khoảng cách gần như hoàn hảo. Không giống nhiễu ngẫu nhiên, cũng không giống bất kỳ dạng bức xạ quen thuộc nào.</p>
+                <p>Tiến sĩ nhìn chằm chằm vào màn hình.</p>
+                <p class="italic text-purple-200/90">"Hãy thu thập toàn bộ dữ liệu, đừng loại bỏ bất cứ thứ gì. Tôi muốn biết chính xác tín hiệu chúng ta đang nhận được là gì."</p>
+                <p>Một mã hồ sơ mới được tạo.</p>
+                <div class="bg-[#080412] border border-orange-500/30 rounded-xl p-4 font-mono text-xs text-orange-300 space-y-1 my-4">
+                    <p>DEEP SPACE OBSERVATION / NEW CASE:</p>
+                    <p>UNKNOWN SIGNAL</p>
+                    <p>DETECTION TIME: 20:03 UTC</p>
+                    <p>SIGNAL ORIGIN: UNIDENTIFIED</p>
+                    <p>CLASSIFICATION: PENDING</p>
+                </div>
+                <p>Không ai trong căn phòng biết rằng, kể từ khoảnh khắc ấy, họ đã bắt đầu bước vào một cuộc điều tra mà kết quả cuối cùng sẽ khiến mọi giả thuyết ban đầu trở nên vô nghĩa.</p>
+
+                <!-- CHAPTER I -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-purple-400">Chapter I • The Origin</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">VEIN</h3>
+                </div>
+                <p>Những ngày tiếp theo, nhóm nghiên cứu dành toàn bộ thời gian để phân tích tín hiệu. Sau nhiều lần lọc nhiễu và tái cấu trúc dữ liệu, họ phát hiện bên dưới những xung dao động lớn tồn tại một hệ thống đường tín hiệu nhỏ hơn, đan xen và liên kết với nhau như một mạng lưới.</p>
+                <p>Kỹ thuật viên phóng lớn hình ảnh lên màn hình.</p>
+                <p class="italic text-purple-200/90">"Tiến sĩ, trông nó giống một hệ thống mạch máu."</p>
+                <p class="italic text-purple-200/90">"Ý cô là gì?"</p>
+                <p class="italic text-purple-200/90">"Những đường dẫn này. Chúng không phân bố ngẫu nhiên, mỗi nhánh đều kết nối với một nhánh khác giống như một mạng lưới của thứ gì đó."</p>
+                <p>Tiến sĩ tiến lại gần màn hình.</p>
+                <p class="italic text-purple-200/90">"Ta không thể kết luận một cấu trúc sinh học chỉ từ hình thái của dữ liệu. Nhưng cô nói đúng, chúng có một trật tự đáng chú ý."</p>
+                <p>Họ bắt đầu gọi lớp dữ liệu đầu tiên là <strong class="text-purple-300">VEIN</strong>. Những mạch dẫn tưởng chừng như vô hình, nhưng đang âm thầm kết nối từng phần của một hệ thống chưa được biết đến.</p>
+                <p>Một giả thuyết được đưa ra: đây có thể là dấu vết của một nền văn minh ngoài Trái Đất. Một hệ thống truyền tải thông tin được tạo ra bởi một dạng sự sống chưa từng được con người biết đến. Nhóm nghiên cứu quyết định thực hiện một thử nghiệm. Họ chủ động thay đổi tần số phân tích, gửi một chuỗi xung ngắn trở lại theo đúng cấu trúc của tín hiệu ban đầu.</p>
+                <p>Vài giây sau, màn hình thay đổi. Một nhánh tín hiệu mới xuất hiện.</p>
+                <p class="italic text-purple-200/90">"Khoan đã. Dữ liệu vừa thay đổi."</p>
+                <p class="italic text-purple-200/90">"Kiểm tra lại hệ thống."</p>
+                <p class="italic text-purple-200/90">"Tôi đã kiểm tra. Không có lỗi. "Nó" thực sự vừa phản hồi."</p>
+                <p>Cả căn phòng im lặng.</p>
+                <p>Họ thử lại một lần nữa, lần này thay đổi một thông số khác. Kết quả vẫn tương tự. Những đường tín hiệu nhỏ dần tái sắp xếp, như thể chúng đang phản ứng với chính những gì con người vừa thực hiện.</p>
+                <p class="italic text-orange-200/90">"Chúng ta đang kích thích một phản ứng vật lý, hay thực sự đang giao tiếp với một thứ gì đó?"</p>
+                <p>Không ai trả lời. Lần đầu tiên, họ không còn chắc chắn rằng mình đang quan sát một hiện tượng thiên văn. Có thể, họ đang đứng trước một thứ gì đó còn sống động hơn thế.</p>
+
+                <!-- CHAPTER II -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-fuchsia-400">Chapter II • The Awakening</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">PULSE</h3>
+                </div>
+                <p>Để tìm hiểu bản chất của tín hiệu, nhóm nghiên cứu quyết định chuyển đổi toàn bộ dữ liệu thành âm thanh.</p>
+                <p>Những dao động điện từ được xử lý, chuyển thành các dải tần số mà tai người thường có thể nghe được.</p>
+                <p>Ban đầu chỉ là những tiếng rè đứt quãng. Sau đó là những âm thanh trầm, kéo dài, xen lẫn những khoảng lặng bất thường.</p>
+                <p>Kỹ thuật viên điều chỉnh lại thiết bị.</p>
+                <p class="italic text-purple-200/90">"Thử phát lại đoạn này."</p>
+                <p>Một âm thanh vang lên.</p>
+                <p>Lần này, nó không còn giống nhiễu tín hiệu. Có nhịp điệu. Có những đoạn lặp lại, những khoảng nghỉ và những biến đổi về cao độ. Giống như một bản nhạc chưa hoàn chỉnh.</p>
+                <p class="italic text-purple-200/90">"Đó là âm thanh gì?"</p>
+                <p class="italic text-purple-200/90">"Tôi không biết. Nhưng hãy nghe kỹ phần cuối."</p>
+                <p>Một chuỗi âm thanh ngắn vang lên lần nữa. Kỹ thuật viên bất giác dừng tay.</p>
+                <p class="italic text-purple-200/90">"Tôi cảm thấy mình dường như đã nghe thấy giai điệu này ở đâu đó."</p>
+                <p>Tiến sĩ yêu cầu đối chiếu đoạn âm thanh với toàn bộ kho lưu trữ âm thanh hiện có. Họ kiểm tra hàng triệu bản ghi, từ những tác phẩm cổ điển đến những dữ liệu âm thanh hiện đại.</p>
+                <p>Không có kết quả trùng khớp.</p>
+                <p>Thậm chí, khi phân tích cấu trúc giai điệu, họ phát hiện một số đoạn nhạc có tính liên kết với nhau nhưng chưa từng tồn tại trong bất kỳ bản sáng tác nào.</p>
+                <p class="italic text-purple-200/90">"Vậy thứ gì đã tạo ra nó?"</p>
+                <p class="italic text-purple-200/90">"Có lẽ câu hỏi đó không còn quan trọng nữa."</p>
+                <p class="italic text-purple-200/90">"Ý anh là sao?"</p>
+                <p class="italic text-purple-200/90">"Chúng ta có thể đang cố giải nghĩa một ngôn ngữ ngoài vũ trụ trong khi có thể chính âm thanh mới chính là thứ ngôn ngữ ấy."</p>
+                <p>Nhóm nghiên cứu đặt tên cho lớp dữ liệu thứ hai là <strong class="text-fuchsia-300">PULSE</strong>.</p>
+                <p>Từ những dao động nhỏ nhất đến những nhịp điệu lặp lại, tất cả đều đều đặn giống như một nhịp đập đang duy trì sự tồn tại của một thứ gì đó. Nhưng khi họ tưởng rằng đã tiến gần đến lời giải thì một sự kiện khác xảy ra. Một bản ghi cũ được gửi đến từ một trạm quan sát thiên văn khác. Bản ghi chứa chính đoạn tín hiệu mà họ đang nghiên cứu.</p>
+                <p>Điều bất thường nằm ở thời điểm lưu trữ: nó đã được ghi nhận từ nhiều năm trước, rất lâu trước ngày nhóm nghiên cứu phát hiện ra tín hiệu.</p>
+                <p>Tiến sĩ lập tức yêu cầu truy xuất dữ liệu gốc.</p>
+                <p class="italic text-purple-200/90">"Không thể nào. Hệ thống của chúng ta chỉ mới ghi nhận tín hiệu này."</p>
+                <p class="italic text-purple-200/90">"Đây là bản lưu trữ từ một trạm quan sát độc lập. Thời gian ghi nhận đã được xác thực."</p>
+                <p class="italic text-purple-200/90">"Vậy tại sao không ai từng báo cáo về nó?"</p>
+                <p class="italic text-purple-200/90">"Bởi vì nó đã bị phân loại là tín hiệu nhiễu nền."</p>
+                <p>Họ mở bản ghi cũ và phát hiện ở cuối dữ liệu có một chuỗi ký tự lạ được ghi chú.</p>
+                <p class="text-orange-400 font-mono text-base font-semibold">MRT-203.</p>
+                <p>Không có bất kỳ tài liệu nào giải thích ý nghĩa của chuỗi ký tự này.</p>
+                <p>Điều đáng sợ nhất là mã số ấy xuất hiện trong bản ghi cũ, trước cả khi nhóm nghiên cứu có ý định đặt tên cho thiên thể. Họ bắt đầu đặt ra một câu hỏi mới.</p>
+                <p>Nếu tín hiệu đã tồn tại từ trước, vậy thứ gì đã khiến nó được phát hiện vào thời điểm này? Và tại sao nó lại xuất hiện dưới một cái tên mà con người chưa từng tạo ra?</p>
+
+                <!-- CHAPTER III -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-400">Chapter III • The Forgotten Transmission</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">THE ECHO</h3>
+                </div>
+                <p>Sau phát hiện về bản ghi cũ, toàn bộ cuộc điều tra được mở rộng. Nhóm nghiên cứu yêu cầu truy xuất những dữ liệu từng bị loại bỏ trong nhiều năm, bao gồm cả những tín hiệu được cho là không có giá trị khoa học.</p>
+                <p>Họ tìm thấy hàng loạt bản ghi có cấu trúc tương tự.</p>
+                <p>Một số đã tồn tại hàng thập kỷ.</p>
+                <p>Một số khác xuất hiện trong những dữ liệu cũ hơn nữa.</p>
+                <p>Tất cả đều chứa những đoạn dao động giống nhau, nhưng ở những tần số và cường độ khác biệt. Điều đó có nghĩa là tín hiệu không mới. Nó đã ở đó từ rất lâu, chỉ là chưa từng được con người nhận diện là một tín hiệu có giá trị thực sự.</p>
+                <p class="italic text-purple-200/90">"Chúng ta đã bỏ lỡ nó trong suốt thời gian qua."</p>
+                <p class="italic text-purple-200/90">"Không. Có lẽ chúng ta chưa từng thực sự biết mình cần tìm kiếm điều gì."</p>
+                <p>Một kỹ thuật viên tiếp tục phân tích những đoạn dữ liệu cuối cùng. Đột nhiên, cô phát hiện ra một điểm bất thường.</p>
+                <p>Các tín hiệu cũ không hoàn toàn giống nhau. Mỗi bản ghi đều có một phần dữ liệu được bổ sung so với bản trước đó. Giống như một bản nhạc được viết tiếp qua từng lần truyền tải.</p>
+                <p>Nhưng làm thế nào một tín hiệu từ không gian có thể chứa những phần dữ liệu khác nhau chưa từng xuất hiện trước đó?</p>
+                <p>Nhóm nghiên cứu quyết định ghép tất cả các bản ghi thành một chuỗi duy nhất. Khi dữ liệu được kết nối, một cấu trúc hoàn chỉnh dần xuất hiện.</p>
+                <p>Đó không còn là những đường dao động rời rạc. Đó là một chuỗi có mở đầu, có diễn tiến và có kết thúc. Và ở phần cuối cùng, họ tìm thấy một khoảng trống.</p>
+                <p>Một khoảng trống có chủ đích. Không phải dữ liệu bị mất. Không phải lỗi truyền dẫn. Một phần của bản ghi dường như đang chờ được hoàn thiện.</p>
+                <p>Tiến sĩ nhìn vào màn hình rất lâu rồi nói:</p>
+                <p class="italic text-orange-200/90">"Có lẽ chúng ta đã tìm thấy một bản ghi chưa hoàn chỉnh."</p>
+                <p class="italic text-orange-200/90">"Nhưng khi nào và ai sẽ hoàn thiện nó?"</p>
+                <p>Không ai trả lời.</p>
+
+                <!-- CHAPTER IV -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-purple-400">Chapter IV • The Source</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">PULSAR</h3>
+                </div>
+                <p>Sau nhiều tuần phân tích, nhóm nghiên cứu cuối cùng cũng xác định được vị trí của nguồn phát.</p>
+                <p>Nó nằm cách Trái Đất khoảng <strong>20,03 nghìn năm ánh sáng</strong>, tại một vùng không gian sâu chưa từng được chú ý đến trong các nghiên cứu trước đây. Nguồn phát được xác nhận là một <strong class="text-orange-300">pulsar</strong> — một sao neutron quay nhanh, phát ra những chùm bức xạ điện từ theo chu kỳ. Những xung phát xạ ổn định của nó giải thích được phần lớn cấu trúc tín hiệu mà nhóm nghiên cứu đã tiếp nhận.</p>
+                <p>Tuy nhiên, vẫn còn một vấn đề chưa được giải đáp.</p>
+                <p>Một pulsar thông thường có thể phát ra những xung bức xạ với chu kỳ đều đặn. Nhưng nó không thể giải thích những biến đổi phức tạp trong lớp dữ liệu bên trong mà nhóm nghiên cứu đã phát hiện.</p>
+                <p class="italic text-purple-200/90">"Chúng ta đã tìm thấy nguồn phát. Nhưng vẫn chưa tìm thấy thứ đang được truyền đi."</p>
+                <p>Tiến sĩ yêu cầu phân tích lại toàn bộ cấu trúc bức xạ. Sau nhiều giờ xử lý, một kết quả bất ngờ xuất hiện.</p>
+                <p>Những xung năng lượng lớn chỉ đóng vai trò như một phương tiện truyền tải. Bên trong chúng tồn tại những lớp dao động nhỏ hơn, được mã hóa thành từng chuỗi riêng biệt.</p>
+                <p>Nói cách khác, pulsar không phải thông điệp. Nó chỉ là vật mang thông điệp. Giống như một người đưa thư không phải là bức thư mà họ đang mang theo.</p>
+                <p>Nhóm nghiên cứu quyết định giải mã toàn bộ dữ liệu còn lại. Lần này, họ không còn tập trung vào nguồn phát mà chuyển sang tìm hiểu nội dung được lưu giữ bên trong những xung năng lượng.</p>
+                <p>Kết quả khiến tất cả kinh ngạc.</p>
+                <p>Đó là một "bản nhạc".</p>
+                <p>Không phải một chuỗi âm thanh ngẫu nhiên, mà là một tác phẩm có cấu trúc hoàn chỉnh. Những đoạn giai điệu được sắp xếp theo một trình tự nhất định, liên kết với nhau bằng những nhịp điệu đã xuất hiện từ những bản ghi đầu tiên.</p>
+                <p>Bản nhạc ấy không có tên tác giả. Không có thời điểm sáng tác. Không có bất kỳ dấu vết nào cho biết nó bắt nguồn từ đâu. Nhưng điều kỳ lạ nhất nằm ở phần kết. Bản nhạc kết thúc bằng một khoảng lặng kéo dài, sau đó là một chuỗi âm thanh ngắn.</p>
+                <p>Nhóm nghiên cứu đối chiếu chuỗi âm thanh này với tín hiệu ban đầu. Chúng hoàn toàn trùng khớp. Một vòng lặp đã được hình thành.</p>
+                <p>Thứ họ nghe thấy ở đầu cuộc điều tra cũng chính là thứ xuất hiện ở cuối bản nhạc.</p>
+                <p>Tiến sĩ nhìn vào biểu đồ rồi chậm rãi nói:</p>
+                <p class="italic text-purple-200/90">"Chúng ta đã đi một vòng tròn."</p>
+                <p class="italic text-purple-200/90">"Ý ông là gì?"</p>
+                <p class="italic text-purple-200/90">"Chúng ta tưởng mình đang tìm kiếm một tín hiệu mới. Nhưng có lẽ ngay từ đầu, chúng ta đã chỉ đang tìm cách hiểu sâu hơn về một thứ đã tồn tại từ rất lâu."</p>
+                <p>Một mã định danh được tạo cho thiên thể vừa phát hiện.</p>
+                <p class="text-orange-400 font-mono text-base font-semibold">MRT-203.</p>
+                <p>Lần đầu tiên, bí ẩn dường như đã có một lời giải.</p>
+                <p>Nhưng nhóm nghiên cứu vẫn chưa nhận ra rằng họ mới chỉ giải mã được phần vỏ ngoài của câu chuyện.</p>
+
+                <!-- CHAPTER V -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-fuchsia-400">Chapter V • The Missing Piece</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">THE LAST FREQUENCY</h3>
+                </div>
+                <p>Sau khi hoàn thành quá trình giải mã, nhóm nghiên cứu quyết định phát lại toàn bộ bản nhạc.</p>
+                <p>Những âm thanh đầu tiên vang lên trong phòng quan sát. Từ những dao động nhỏ như tiếng mạch đập, đến những nhịp điệu rõ ràng hơn, tất cả dần kết nối thành một dòng âm thanh liên tục. Những gì từng bị xem là nhiễu nền giờ đây trở thành một phần không thể thiếu của tác phẩm. Nhưng khi bản nhạc kết thúc, hệ thống lại ghi nhận một tín hiệu mới.</p>
+                <p>Một xung năng lượng rất yếu xuất hiện ở cuối chu kỳ.</p>
+                <p>Kỹ thuật viên lập tức kiểm tra.</p>
+                <p class="italic text-purple-200/90">"Tiến sĩ, chúng ta có thêm dữ liệu."</p>
+                <p class="italic text-purple-200/90">"Không thể nào. Chúng ta đã giải mã toàn bộ tín hiệu."</p>
+                <p class="italic text-purple-200/90">"Nhưng đây là một phần mới. Nó không xuất hiện trong bất kỳ bản ghi nào trước đó."</p>
+                <p>Tiến sĩ yêu cầu phát lại đoạn âm thanh. Lần này, sau khoảng lặng cuối cùng, một âm thanh mới vang lên.</p>
+                <p>Không phải một giai điệu hoàn chỉnh. Chỉ là một nhịp đập đơn lẻ. Nhưng nó có cấu trúc khác biệt với toàn bộ tín hiệu trước đó.</p>
+                <p>Nhóm nghiên cứu bắt đầu so sánh nó với những dữ liệu đã thu thập. Kết quả cho thấy nhịp đập mới không thuộc về nguồn phát ban đầu. Nó xuất hiện sau khi toàn bộ bản nhạc được giải mã và phát lại.</p>
+                <p class="italic text-purple-200/90">"Có phải hệ thống vừa ghi nhận một phản hồi từ bên ngoài?"</p>
+                <p class="italic text-purple-200/90">"Không thể xác định."</p>
+                <p class="italic text-purple-200/90">"Vậy nguồn của nó ở đâu?"</p>
+                <p>Kỹ thuật viên im lặng một lúc rồi nhìn vào màn hình.</p>
+                <p class="italic text-purple-200/90">"Thưa tiến sĩ... có thể chúng ta đang tìm sai hướng."</p>
+                <p>Cô mở lại dữ liệu âm thanh và đặt cạnh biểu đồ tín hiệu vừa ghi nhận. Hai chuỗi dao động không giống nhau hoàn toàn, nhưng chúng có một điểm chung: khoảng cách giữa những nhịp đập tương ứng với khoảng thời gian mà bản nhạc được phát ra.</p>
+                <p>Nhóm nghiên cứu bắt đầu hiểu ra một điều.</p>
+                <p>Họ đã dành toàn bộ thời gian để tìm kiếm một thông điệp có sẵn trong vũ trụ, nhưng bản nhạc chỉ thực sự hoàn chỉnh khi có một người tiếp nhận và lắng nghe nó.</p>
+                <p>Những tín hiệu được lưu giữ trong pulsar có thể đã tồn tại từ trước. Nhưng ý nghĩa của chúng không nằm hoàn toàn trong nguồn phát. Nó còn phụ thuộc vào người giải mã, người nghe và cách họ cảm nhận những âm thanh ấy.</p>
+                <p class="italic text-orange-300">"Vậy phần còn thiếu của bản nhạc..."</p>
+                <p class="italic text-orange-300">"Không nằm trong dữ liệu."</p>
+                <p>Tiến sĩ nhìn vào màn hình.</p>
+                <p class="italic text-orange-300">"Nó nằm ở người đang lắng nghe."</p>
+                <p>Một khoảng lặng kéo dài trong căn phòng. Lần đầu tiên, họ không còn nghĩ mình là những người đang khám phá một bí mật của vũ trụ.</p>
+                <p>Họ nhận ra mình đã trở thành một phần của bí mật ấy.</p>
+
+                <!-- EPILOGUE -->
+                <div class="pt-10 pb-1 border-t border-purple-500/20">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-400">Epilogue • Beyond the Universe</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl mt-1 text-white">THE SIGNAL NEVER ENDS</h3>
+                </div>
+                <p>Sau khi công bố phát hiện, thiên thể mới được chính thức ghi nhận trong hồ sơ thiên văn học với tên gọi <strong class="text-orange-400 font-mono">MRT-203</strong>. Những dữ liệu thu thập được được lưu trữ, những bản ghi âm được bảo quản và toàn bộ quá trình nghiên cứu được đưa vào kho lưu trữ khoa học.</p>
+                <p>Cuộc điều tra kết thúc.</p>
+                <p>Ít nhất, đó là những gì mọi người nghĩ.</p>
+                <p>Nhiều tháng sau, tại phòng quan sát, một kỹ thuật viên vô tình mở lại bản ghi đầu tiên của dự án. Màn hình vẫn hiển thị những đường dao động quen thuộc.</p>
+                <p>Những đường mạch nhỏ đan xen.</p>
+                <p>Những nhịp đập đều đặn.</p>
+                <p>Và những xung năng lượng phát ra từ một nơi rất xa.</p>
+                <p>Cô nhìn vào bản ghi, rồi nhìn sang bản nhạc đã được giải mã. Một suy nghĩ bất chợt xuất hiện.</p>
+                <p>Nếu tín hiệu đã tồn tại từ trước khi con người phát hiện ra nó, nếu bản nhạc đã được lưu giữ qua hàng nghìn năm ánh sáng, vậy điều gì đảm bảo rằng nó chỉ được gửi đến một hành tinh duy nhất?</p>
+                <p>Có thể đã có những người khác từng nghe thấy nó. Có thể ở một nơi nào đó trong vũ trụ, một sự sống khác cũng đang cố gắng giải mã cùng một giai điệu. Và có thể, mỗi lần được tiếp nhận, tín hiệu ấy lại mang một ý nghĩa mới.</p>
+                <p>Cô mở bản ghi cuối cùng. Một nhịp đập vang lên.</p>
+                <p>Sau đó là khoảng lặng.</p>
+                <p>Màn hình dần tối đi, chỉ còn lại mã định danh của thiên thể.</p>
+
+                <!-- Màn hình Retro Pulsar Discovery Terminal -->
+                <div class="my-8 max-w-md mx-auto rounded-2xl bg-[#1a181b] p-3 sm:p-4 border border-zinc-700/80 shadow-[0_12px_35px_rgba(0,0,0,0.9),inset_0_2px_4px_rgba(255,255,255,0.08)]">
+                    <div class="rounded-xl bg-[#040d06] border-2 border-[#0e2a14] p-4 sm:p-5 font-mono text-[#39ff78] shadow-[inset_0_0_24px_rgba(57,255,120,0.18)] relative overflow-hidden">
+                        <!-- Hiệu ứng đường quét CRT nhẹ -->
+                        <div class="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.22)_0px,rgba(0,0,0,0.22)_1px,transparent_1px,transparent_3px)]"></div>
+                        <div class="relative z-10 text-center space-y-3" style="text-shadow: 0 0 8px rgba(57,255,120,0.65);">
+                            <p class="text-[11px] sm:text-xs tracking-[0.18em] font-semibold">ASTRONOMICAL DISCOVERY RECORD</p>
+                            <div class="border-t border-dashed border-[#39ff78]/60"></div>
+                            <div class="text-left text-[11px] sm:text-xs space-y-1 px-1 sm:px-3">
+                                <div class="grid grid-cols-12"><span class="col-span-5">OBJECT CLASS</span><span class="col-span-1">:</span><span class="col-span-6">PULSAR</span></div>
+                                <div class="grid grid-cols-12"><span class="col-span-5">OBJECT ID</span><span class="col-span-1">:</span><span class="col-span-6">MRT-203</span></div>
+                                <div class="grid grid-cols-12"><span class="col-span-5">DISTANCE</span><span class="col-span-1">:</span><span class="col-span-6">20.03 KLY</span></div>
+                                <div class="grid grid-cols-12"><span class="col-span-5">SOURCE</span><span class="col-span-1">:</span><span class="col-span-6">NEUTRON STAR</span></div>
+                                <div class="grid grid-cols-12"><span class="col-span-5">SIGNAL</span><span class="col-span-1">:</span><span class="col-span-6">PERIODIC / STABLE</span></div>
+                                <div class="grid grid-cols-12"><span class="col-span-5">STATUS</span><span class="col-span-1">:</span><span class="col-span-6">NEWLY DETECTED</span></div>
+                            </div>
+                            <div class="border-t border-dashed border-[#39ff78]/60"></div>
+                            <div class="pt-1">
+                                <p class="text-xl sm:text-2xl font-bold tracking-[0.2em]">MRT-203</p>
+                                <p class="text-[10px] sm:text-[11px] tracking-[0.16em] mt-1">A NEW SIGNAL FROM DEEP SPACE</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center font-serif italic text-lg sm:text-xl text-cosmic-gradient py-3">"Somewhere in the universe, something is still beating."</p>
+                <p>Bởi vì có những tín hiệu không được tạo ra để kết thúc.</p>
+                <p>Chúng tồn tại để được tiếp tục truyền đi.</p>
+                <p>Và đôi khi, điều khiến một tín hiệu trở nên bất tử không phải là nguồn phát ra nó, mà là những người vẫn còn lắng nghe
+                    _________________
+                   
+                    <p>Cảm ơn mọi người đã đọc đến hết phần truyện nhà làm nàyy, mọi người đọc xong truyện có gì muốn nhắn nhủ tới t hoặc muốn tâm sự, thắc mắc gì về cốt truyện/ ý nghĩa truyện mn có thể nhắn tin cho t nhé. Cảm ơn mọi người một lần nữa vì đã là một trong những mảnh ghép/ những nhánh con giúp VEIN, SOUL và PULSE của Martin trở nên ý nghĩa hơn bao giờ hết. 
+Mong mọi người sẽ enjoy cái concept này hehe. Hẹn gặp lại mọi người trong tương lai. Yêu rất nhiều.
+
+-8th1.htpa-
+
+                </p>
+            </article>
+        </section>
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 1. Chuyển đổi giữa Open Page và các Room
+        function switchRoom(roomId) {
+            document.querySelectorAll('.room-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const targetSection = document.getElementById(roomId);
+            const targetNav = document.getElementById('nav-' + roomId);
+
+            if (targetSection) targetSection.classList.add('active');
+            if (targetNav) targetNav.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.switchRoom = switchRoom;
+
+        // 2. Bộ lọc chú thích ở Room 1
+        function filterNotes(category, btnElement) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            document.querySelectorAll('.note-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        window.filterNotes = filterNotes;
+
+        // 3. Dữ liệu và tương tác sơ đồ logic VEIN · PULSE · PULSAR ở Room 2 (nguyên văn đầy đủ)
+        const diagramData = {
+            'overview': {
+                badge: 'CONCEPT OVERVIEW — TỔNG QUAN • 20.03',
+                title: 'VEIN · PULSE · PULSAR',
+                content: '<p>Concept được xây dựng dựa trên ba thuật ngữ có mối liên hệ chặt chẽ về mặt sinh học và thiên văn học: <strong>Vein (Tĩnh mạch) – Pulse (Nhịp đập) – Pulsar (Sao xung)</strong>, diễn giải hành trình hình thành, chuyển hóa và lan tỏa năng lượng âm nhạc của <strong>Martin (Woojoo – 우주)</strong>, mang ý nghĩa là Vũ trụ.</p><p>Toàn bộ concept được chia thành hai giai đoạn chính: <strong>PHASE 01 – VEIN</strong>, đại diện cho nguồn năng lượng được hình thành và nuôi dưỡng từ bên trong; và <strong>PHASE 02 – PULSAR</strong>, đại diện cho quá trình năng lượng ấy chuyển hóa thành sức sống, sau đó vượt khỏi giới hạn cá nhân để trở thành tín hiệu lan tỏa giữa vũ trụ.</p><p class="text-orange-300/90 italic text-sm border-l-2 border-orange-500 pl-3">Trong đó, PULSE đóng vai trò cầu nối giữa hai giai đoạn: từ dòng chảy âm nhạc được nuôi dưỡng bên trong đến nhịp đập hiện hữu của sự sống, trước khi mở rộng thành những tín hiệu được phát đi giữa không gian.</p>'
+            },
+            'vein': {
+                badge: 'PHASE 01 — VEIN • THE SOURCE · DÒNG CHẢY NUÔI DƯỠNG',
+                title: 'VEIN — Dòng chảy nuôi dưỡng',
+                content: '<p><strong>1. Cơ sở khoa học:</strong><br>Vein (tĩnh mạch) là hệ thống mạch máu có chức năng vận chuyển máu từ các cơ quan và mô trong cơ thể trở về tim, góp phần duy trì chu trình tuần hoàn. Đây là một mắt xích thiết yếu của hệ tuần hoàn, giúp máu liên tục được đưa về tim để tiếp tục quá trình lưu thông và nuôi dưỡng cơ thể.</p><p><strong>02. Liên hệ với Martin:</strong><br>Trong concept, trái tim đại diện cho tâm hồn, bản chất và thế giới nội tâm của Martin; dòng máu tượng trưng cho âm nhạc và niềm đam mê.</p><p>Nếu trái tim là nơi lưu giữ bản chất của một con người, thì vein chính là dòng chảy âm thầm đưa những giá trị nuôi dưỡng trở về bên trong. Đối với Martin, đó là hành trình tiếp nhận âm nhạc thông qua những gì cậu lắng nghe, học hỏi, luyện tập và trải nghiệm.</p><p>Âm nhạc không đơn thuần là một hoạt động biểu diễn hay sáng tạo, mà trở thành nguồn dưỡng chất nuôi dưỡng tư duy, cảm xúc và tinh thần. Những trải nghiệm ấy tích lũy, hòa vào thế giới nội tâm và góp phần hình thành nên bản sắc âm nhạc của cậu.</p><p class="text-purple-300 italic text-sm border-l-2 border-purple-400 pl-3"><strong>03. Luận điểm cốt lõi:</strong> VEIN đại diện cho nguồn năng lượng khởi nguyên. Cũng như máu cần được vận chuyển trong một chu trình tuần hoàn để duy trì sự sống, đam mê cần được nuôi dưỡng liên tục để trở thành một phần bản chất của con người. Đó không phải cảm hứng nhất thời, mà là dòng chảy bền bỉ tồn tại bên trong Martin.</p>'
+            },
+            'pulse': {
+                badge: 'PHASE 02.1 • PULSE — THE BEAT OF LIFE',
+                title: 'PULSE — Nhịp đập · Sức sống hiện hữu',
+                content: '<p>Nếu VEIN là nguồn dẫn nuôi dưỡng năng lượng từ bên trong, thì PULSAR là giai đoạn năng lượng ấy bắt đầu biểu hiện, chuyển động và lan tỏa. Phase này được triển khai qua hai cấp độ: PULSE – nhịp đập của sự sống và PULSAR – tín hiệu phát ra giữa vũ trụ.</p><p><strong>1. Cơ sở khoa học:</strong><br>Pulse (mạch đập) là sự giãn nở có nhịp của thành động mạch khi tim co bóp và đẩy máu vào hệ tuần hoàn. Có thể cảm nhận mạch đập tại nhiều vị trí trên cơ thể như cổ tay, cổ hoặc mu bàn chân. Đây là một trong những dấu hiệu sinh tồn cơ bản, phản ánh hoạt động tuần hoàn của cơ thể.</p><p><strong>02. Liên hệ với Martin:</strong><br>Nếu VEIN là dòng chảy âm nhạc âm thầm nuôi dưỡng trái tim, thì PULSE chính là nhịp điệu được tạo ra khi nguồn năng lượng ấy bắt đầu chuyển động và biểu hiện ra bên ngoài.</p><p>Mỗi nhịp đập có thể được ví như một phương thức thể hiện khác nhau trong hành trình nghệ thuật của Martin: sáng tác, sản xuất âm nhạc, hát, rap hay vũ đạo. Sự nhạy bén với beat và groove, khả năng cảm nhận nhịp điệu cũng như truyền tải cảm xúc khi biểu diễn chính là những biểu hiện có thể cảm nhận được của nguồn năng lượng bên trong.</p><p>Mỗi bộ phận trong cơ thể đều được duy trì bởi hoạt động tuần hoàn, cũng như mỗi khía cạnh trong hoạt động nghệ thuật đều góp phần tạo nên một Martin hoàn chỉnh.</p><p class="text-fuchsia-300 italic text-sm border-l-2 border-fuchsia-400 pl-3"><strong>03. Luận điểm cốt lõi:</strong> PULSE là thời điểm đam mê không còn nằm yên bên trong mà chuyển hóa thành sức sống hiện hữu. Âm nhạc không chỉ nuôi dưỡng tâm hồn mà còn trở thành nhịp điệu trong từng chuyển động, từng hoạt động sáng tạo và biểu diễn của Martin.</p>'
+            },
+            'pulsar': {
+                badge: 'PHASE 02.2 • PULSAR — THE SIGNAL OF WOOJOO',
+                title: 'PULSAR — Sao xung · Tín hiệu giữa vũ trụ',
+                content: '<p><strong>1. Cơ sở khoa học:</strong><br>Pulsar (sao xung) là một loại sao neutron có mật độ vật chất cực lớn, từ trường rất mạnh và tốc độ quay cao. Trong quá trình quay, sao xung phát ra các chùm bức xạ điện từ từ những vùng gần hai cực từ.</p><p>Do trục từ trường thường không trùng với trục quay, các chùm bức xạ sẽ quét qua không gian theo chu kỳ, tương tự ánh sáng từ một ngọn hải đăng. Khi chùm bức xạ hướng về phía Trái Đất, các nhà thiên văn có thể quan sát được những tín hiệu lặp lại đều đặn, được gọi là các xung.</p><p>Tên gọi Pulsar bắt nguồn từ thuật ngữ pulsating radio source, có liên hệ với từ Pulse (nhịp đập). Tuy nhiên, khác với mạch đập sinh học, nhịp của sao xung được tạo ra từ chuyển động quay và sự phát xạ theo chu kỳ.</p><p><strong>02. Liên hệ hình tượng: MARTIN × WOOJOO × PULSAR</strong><br>Trong tiếng Hàn, Martin mang tên <strong>Woojoo (우주)</strong> — nghĩa là Vũ trụ. Và giữa vũ trụ bao la ấy, có một thiên thể mang nhịp điệu tương đồng kỳ lạ: Pulsar (Sao xung). Đó là một ngôi sao neutron quay với tốc độ cực cao, phát ra những chùm bức xạ theo chu kỳ ổn định và chính xác, tựa như một nhịp tim khổng lồ đang vang lên giữa bóng tối vô tận.</p><p>Nếu VEIN là dòng chảy âm nhạc âm thầm nuôi dưỡng thế giới nội tâm, PULSE là nhịp đập biểu hiện sức sống của một cơ thể, thì PULSAR chính là khoảnh khắc năng lượng của Martin vượt ra khỏi giới hạn bản thân — trở thành một tín hiệu không ngừng phát đi giữa vũ trụ.</p><p>Đó là tần số của âm nhạc, của đam mê và của bản sắc riêng, lan tỏa xuyên qua những khoảng không rộng lớn để bất cứ ai, dù ở xa đến đâu, cũng có thể bắt gặp nhịp điệu ấy.</p><p>Martin không chỉ mang tên Vũ trụ. Cậu còn mang trong mình một nhịp đập đủ sức tạo nên tín hiệu riêng giữa vũ trụ ấy.</p><p class="text-orange-300 italic text-sm border-l-2 border-orange-500 pl-3"><strong>03. Luận điểm cốt lõi:</strong> PULSAR đại diện cho sự mở rộng của sức sống. Khi nhịp đập đủ mạnh, nó không còn chỉ tồn tại bên trong một cá thể mà trở thành tín hiệu có thể vượt qua khoảng cách, không gian, được nhận diện và cảm nhận bởi nhiều con người và rộng hơn cả cả vũ trụ. Trong vũ trụ mang tên WOOJOO, Martin chính là nguồn phát ra những tín hiệu âm nhạc của riêng mình — đều đặn, bền bỉ và không ngừng lan tỏa.</p>'
+            },
+            'lighthouse': {
+                badge: 'SCIENTIFIC NOTES • 01',
+                title: 'Lighthouse Model — Mô hình ngọn hải đăng',
+                content: '<p>Do trục từ trường lệch với trục quay, các chùm bức xạ của sao xung quét qua không gian theo chu kỳ. Mỗi lần chùm bức xạ hướng về phía Trái Đất, một tín hiệu lại được ghi nhận.</p><p class="text-orange-300/90 italic text-sm border-l-2 border-orange-500 pl-3"><strong>Ẩn dụ trong concept:</strong> Mỗi sản phẩm âm nhạc, mỗi lần xuất hiện hay mỗi màn trình diễn của Martin giống như một lần tín hiệu được phát đi và chạm đến người nghe.</p>'
+            },
+            'precision': {
+                badge: 'SCIENTIFIC NOTES • 02',
+                title: 'Precision — Độ chính xác của chu kỳ',
+                content: '<p>Một số sao xung, đặc biệt là sao xung mili giây, có chu kỳ quay ổn định đến mức được sử dụng trong các nghiên cứu về thời gian và định vị thiên văn. Sao xung cũng được sử dụng làm những mốc tham chiếu trong các ý tưởng định vị vũ trụ như bản đồ sao xung trên tàu Pioneer và Voyager.</p><p class="text-fuchsia-300/90 italic text-sm border-l-2 border-fuchsia-500 pl-3"><strong>Ẩn dụ trong concept:</strong> Nhịp điệu riêng được duy trì bền bỉ, trở thành một dấu hiệu nhận diện và điểm tham chiếu giữa không gian rộng lớn.</p>'
+            },
+            'recycled': {
+                badge: 'SCIENTIFIC NOTES • 03',
+                title: 'Recycled Pulsar — Sao xung tái sinh',
+                content: '<p>Trong một số hệ sao đôi, sao xung có thể nhận vật chất từ ngôi sao đồng hành. Quá trình bồi tụ này truyền thêm mô-men động lượng, khiến sao xung quay nhanh trở lại.</p><p class="text-purple-300/90 italic text-sm border-l-2 border-purple-400 pl-3"><strong>Ẩn dụ trong concept:</strong> Năng lượng được nuôi dưỡng từ những nguồn bên ngoài có thể tiếp tục thúc đẩy nhịp điệu, tạo nên những chuyển động và sức sống mới.</p>'
+            },
+            'glitches': {
+                badge: 'SCIENTIFIC NOTES • 04',
+                title: 'Glitches — Những cú tăng tốc đột ngột',
+                content: '<p>Một số sao xung trải qua hiện tượng glitch, tức tốc độ quay tăng đột ngột trong một khoảng thời gian ngắn, sau đó có thể phục hồi dần. Đây là hiện tượng được ghi nhận ở một bộ phận sao xung.</p><p class="text-orange-300/90 italic text-sm border-l-2 border-orange-500 pl-3"><strong>Ẩn dụ trong concept:</strong> Những khoảnh khắc bùng nổ, những cú chuyển mình bất ngờ hay cao trào trong âm nhạc, nơi nhịp điệu đột nhiên được đẩy lên mạnh mẽ hơn.</p>'
+            },
+            'core-message': {
+                badge: 'CORE MESSAGE — THÔNG ĐIỆP CỐT LÕI',
+                title: 'Thông điệp cốt lõi',
+                content: '<p><strong>VEIN</strong> nuôi dưỡng trái tim bằng dòng chảy của âm nhạc và đam mê. <strong>PULSE</strong> biến nguồn năng lượng ấy thành nhịp đập, thành sức sống hiện hữu trong từng chuyển động và giai điệu. Và khi nhịp đập ấy vượt khỏi giới hạn của một cơ thể, nó trở thành <strong>PULSAR</strong> — một tín hiệu không ngừng phát đi giữa vũ trụ mang tên <strong>WOOJOO</strong>.</p><p>Từ một dòng chảy âm thầm bên trong đến nhịp đập của sự sống, rồi trở thành tín hiệu có thể chạm đến những khoảng không xa nhất, hành trình ấy chính là cách âm nhạc và đam mê của Martin tồn tại: được nuôi dưỡng, không ngừng vận động và bền bỉ lan tỏa.</p><p class="text-orange-300 font-serif italic text-base pt-2">VEIN · PULSE · PULSAR<br>From the flow within, to the beat of life, to a signal across the universe.</p>'
+            }
+        };
+
+        function selectNode(nodeKey) {
+            document.querySelectorAll('.diagram-node').forEach(node => {
+                node.classList.remove('selected');
+            });
+
+            const activeNode = document.getElementById('node-' + nodeKey);
+            if (activeNode) {
+                activeNode.classList.add('selected');
+            }
+
+            const info = diagramData[nodeKey];
+            if (info) {
+                document.getElementById('detail-badge').textContent = info.badge;
+                document.getElementById('detail-title').textContent = info.title;
+                document.getElementById('detail-content').innerHTML = info.content;
+            }
+        }
+        window.selectNode = selectNode;
+
+        // 4. Đóng/mở từng chương truyện ở Room 3 (Accordion)
+        function toggleChapter(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.chapter-icon');
+            const isOpen = content.classList.contains('open');
+
+            if (isOpen) {
+                content.classList.remove('open');
+                icon.textContent = '+';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('open');
+                icon.textContent = '−';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+        window.toggleChapter = toggleChapter;
+
+        // 5. Khởi tạo mô hình 3D Sao Neutron trong Room 02 qua iframe srcdoc (tránh xung đột CSS/JS)
+        (function initNeutron3DFrame() {
+            const frame = document.getElementById('neutron-3d-frame');
+            if (!frame) return;
+            frame.srcdoc = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mô Hình 3D Sao Neutron (Pulsar / Magnetar)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #02040a; color: #e8eefc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none; touch-action: none;
+    }
+    #scene-container { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+    #scene-container:active { cursor: grabbing; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-panel {
+      background: rgba(7, 13, 28, 0.72);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(130, 178, 255, 0.16);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .panel-scroll::-webkit-scrollbar { width: 4px; }
+    .panel-scroll::-webkit-scrollbar-track { background: transparent; }
+    .panel-scroll::-webkit-scrollbar-thumb { background: rgba(125, 175, 255, 0.25); border-radius: 999px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 999px; background: rgba(148, 163, 184, 0.24); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: #7dd3fc; border: 2px solid #0b1224; box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%; background: #7dd3fc;
+      border: 2px solid #0b1224; box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+    .toggle-btn { transition: all 0.18s ease; }
+    .toggle-btn.active {
+      background: rgba(56, 189, 248, 0.2); border-color: rgba(125, 211, 252, 0.55);
+      color: #e0f2fe; box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.28));
+      border-color: rgba(125, 211, 252, 0.65); color: #ffffff;
+    }
+    .mode-btn[data-mode="magnetar"].active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.35), rgba(168, 85, 247, 0.32));
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+    .mode-btn[data-mode="cutaway"].active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(56, 189, 248, 0.28));
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+    @media (max-width: 640px) {
+      #control-panel { width: calc(100vw - 24px); max-height: 46vh; top: auto; bottom: 12px; right: 12px; }
+      #telemetry-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene-container"></div>
+
+  <div class="fixed top-4 left-4 z-20 flex items-center gap-3 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 pointer-events-auto">
+      <div class="flex items-center gap-2.5">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">Sao Neutron 3D</h1>
+        <span id="mode-badge" class="mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-200">Pulsar</span>
+      </div>
+      <p class="text-[11px] text-slate-300/80 mt-0.5">Kéo để xoay · Cuộn để phóng to · <span class="mono">Space</span> tạm dừng</p>
+    </div>
+  </div>
+
+  <button id="open-panel-btn" class="hidden fixed top-4 right-4 z-30 glass-panel rounded-xl px-3.5 py-2 text-xs font-medium text-sky-100 hover:bg-sky-500/20 transition flex items-center gap-2 cursor-pointer">
+    <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+    </svg>
+    <span>Điều khiển</span>
+  </button>
+
+  <aside id="control-panel" class="fixed top-4 right-4 z-20 w-[312px] max-h-[calc(100vh-32px)] glass-panel rounded-2xl flex flex-col overflow-hidden transition-all duration-200">
+    <div class="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-200/90 whitespace-nowrap">Điều khiển</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="play-pause-btn" title="Tạm dừng / Tiếp tục (Space)" class="px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap bg-white/5 hover:bg-white/15 border border-white/10 text-slate-100 cursor-pointer">Tạm dừng</button>
+        <button id="reset-cam-btn" title="Đặt lại góc nhìn (R)" class="px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap bg-white/5 hover:bg-white/15 border border-white/10 text-slate-100 cursor-pointer">Đặt lại</button>
+        <button id="close-panel-btn" title="Thu gọn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 space-y-4 overflow-y-auto panel-scroll text-xs">
+      <div>
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Chế độ mô phỏng</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button class="mode-btn active rounded-xl py-2 px-1.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 cursor-pointer" data-mode="pulsar">Pulsar</button>
+          <button class="mode-btn rounded-xl py-2 px-1.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 cursor-pointer" data-mode="magnetar">Magnetar</button>
+          <button class="mode-btn rounded-xl py-2 px-1.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 cursor-pointer" data-mode="cutaway">Cắt lớp</button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="spin-speed" class="text-slate-300">Tốc độ tự quay</label>
+            <span id="spin-speed-val" class="mono text-sky-300">1.20×</span>
+          </div>
+          <input id="spin-speed" type="range" min="0.05" max="4.0" step="0.05" value="1.2" />
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="mag-tilt" class="text-slate-300">Góc nghiêng trục từ</label>
+            <span id="mag-tilt-val" class="mono text-sky-300">28°</span>
+          </div>
+          <input id="mag-tilt" type="range" min="0" max="85" step="1" value="28" />
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="jet-intensity" class="text-slate-300">Cường độ năng lượng</label>
+            <span id="jet-intensity-val" class="mono text-sky-300">1.00×</span>
+          </div>
+          <input id="jet-intensity" type="range" min="0.2" max="1.8" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Thành phần hiển thị</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="jets"><span>Tia cực</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="field"><span>Từ trường</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="particles"><span>Hạt phóng</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="debris"><span>Mảnh vỡ</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="disk"><span>Đĩa bồi tụ</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="axes"><span>Trục & Xi-lanh</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="nebulaWeb"><span>Tinh vân</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+          <button class="toggle-btn active rounded-xl py-1.5 px-2.5 border border-white/10 bg-white/5 text-[11px] font-medium text-slate-200 flex items-center justify-between cursor-pointer" data-layer="autoOrbit"><span>Tự xoay cam</span><span class="w-1.5 h-1.5 rounded-full bg-current"></span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Góc nhìn nhanh</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button class="preset-btn rounded-xl py-1.5 px-2 border border-white/10 bg-white/5 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer" data-preset="overview">1 · Toàn cảnh</button>
+          <button class="preset-btn rounded-xl py-1.5 px-2 border border-white/10 bg-white/5 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer" data-preset="surface">2 · Cận bề mặt</button>
+          <button class="preset-btn rounded-xl py-1.5 px-2 border border-white/10 bg-white/5 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer" data-preset="pole">3 · Cực từ</button>
+          <button class="preset-btn rounded-xl py-1.5 px-2 border border-white/10 bg-white/5 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer" data-preset="cutaway">4 · Mặt cắt lõi</button>
+        </div>
+      </div>
+
+      <div id="cutaway-legend" class="hidden rounded-xl bg-black/35 border border-amber-300/25 p-3 space-y-1.5">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-300 mb-1">Cấu tạo bên trong</div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-200"><span class="w-2.5 h-2.5 rounded-full bg-[#6ec8ff] shrink-0"></span><span>Vỏ ngoài (tinh thể sắt, ~1 km)</span></div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-200"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shrink-0"></span><span>Vỏ trong (mì hạt nhân, ~1 km)</span></div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-200"><span class="w-2.5 h-2.5 rounded-full bg-[#818cf8] shrink-0"></span><span>Lõi ngoài (neutron siêu lỏng)</span></div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-200"><span class="w-2.5 h-2.5 rounded-full bg-[#fef08a] shrink-0"></span><span>Lõi trong (plasma siêu đặc)</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="telemetry-card" class="fixed bottom-4 left-4 z-20 glass-panel rounded-2xl px-4 py-3 w-[258px]">
+    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Thông số điển hình</div>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+      <div><div class="text-slate-400 text-[10px]">Khối lượng</div><div id="stat-mass" class="mono font-medium text-white">~1.4 M☉</div></div>
+      <div><div class="text-slate-400 text-[10px]">Bán kính</div><div id="stat-radius" class="mono font-medium text-white">~10 – 12 km</div></div>
+      <div><div class="text-slate-400 text-[10px]">Từ trường B</div><div id="stat-bfield" class="mono font-medium text-sky-300">~10⁸ T</div></div>
+      <div><div class="text-slate-400 text-[10px]">Nhiệt độ mặt</div><div id="stat-temp" class="mono font-medium text-sky-200">~6 × 10⁵ K</div></div>
+      <div><div class="text-slate-400 text-[10px]">Chu kỳ quay</div><div id="stat-period" class="mono font-medium text-emerald-300">12.5 ms</div></div>
+      <div><div class="text-slate-400 text-[10px]">Mật độ lõi</div><div class="mono font-medium text-amber-200">~10¹⁷ kg/m³</div></div>
+    </div>
+  </div>
+
+  <div id="webgl-error" class="hidden fixed inset-0 z-50 bg-[#02040a] flex items-center justify-center p-6 text-center">
+    <div class="glass-panel rounded-2xl p-6 max-w-md">
+      <h2 class="text-lg font-semibold text-white mb-2">Không khởi tạo được WebGL 3D</h2>
+      <p class="text-sm text-slate-300">Trình duyệt hoặc thiết bị hiện tại không hỗ trợ tăng tốc phần cứng WebGL để hiển thị mô hình 3D.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const state = {
+        mode: 'pulsar', paused: false, spinSpeed: 1.2, magTiltDeg: 28, intensity: 1.0,
+        layers: { jets: true, field: true, particles: true, debris: true, disk: true, nebulaWeb: true, axes: false, autoOrbit: true }
+      };
+      const PALETTES = {
+        pulsar: {
+          badge: 'Pulsar', badgeClass: 'bg-amber-500/20 border-cyan-300/45 text-cyan-100', dotColor: '#67e8f9',
+          coreHot: new THREE.Color(0xeefaff), coreMid: new THREE.Color(0x2b9dff), coreCool: new THREE.Color(0x093070), coreShift: new THREE.Color(0x63d6ff),
+          poleColor: new THREE.Color(0xdcf7ff), coronaColor: new THREE.Color(0x2ea8ff),
+          jetInner: new THREE.Color(0xffffff), jetOuter: new THREE.Color(0x7c8cf8), jetAccent: new THREE.Color(0x5eead4),
+          fieldColor: new THREE.Color(0x6aa8ff), fieldOpenColor: new THREE.Color(0x9be7ff), particleColor: new THREE.Color(0xe0f2fe),
+          diskInner: new THREE.Color(0xfff1c9), diskMid: new THREE.Color(0x7dd3fc), diskOuter: new THREE.Color(0x6366f1),
+          debrisGlow: new THREE.Color(0xff8c42), debrisRim: new THREE.Color(0x67e8f9),
+          bfieldText: '~10⁸ T', tempText: '~6 × 10⁵ K', basePeriodMs: 15.0
+        },
+        magnetar: {
+          badge: 'Magnetar', badgeClass: 'bg-rose-500/25 border-amber-300/45 text-rose-100', dotColor: '#fb7185',
+          coreHot: new THREE.Color(0xfff3cf), coreMid: new THREE.Color(0xff3b9a), coreCool: new THREE.Color(0x2c0747), coreShift: new THREE.Color(0xf59e0b),
+          poleColor: new THREE.Color(0xffe6f7), coronaColor: new THREE.Color(0xf43f5e),
+          jetInner: new THREE.Color(0xfff0f9), jetOuter: new THREE.Color(0x9333ea), jetAccent: new THREE.Color(0xfb923c),
+          fieldColor: new THREE.Color(0xf43f5e), fieldOpenColor: new THREE.Color(0xfcd34d), particleColor: new THREE.Color(0xfde68a),
+          diskInner: new THREE.Color(0xffe4b5), diskMid: new THREE.Color(0xf43f5e), diskOuter: new THREE.Color(0x7e22ce),
+          debrisGlow: new THREE.Color(0xfb923c), debrisRim: new THREE.Color(0xf43f5e),
+          bfieldText: '~10¹¹ T', tempText: '~5 × 10⁶ K', basePeriodMs: 3200.0
+        },
+        cutaway: {
+          badge: 'Cắt lớp', badgeClass: 'bg-amber-500/20 border-amber-400/45 text-amber-200', dotColor: '#fbbf24',
+          coreHot: new THREE.Color(0xffffff), coreMid: new THREE.Color(0x38e8ff), coreCool: new THREE.Color(0x31116e), coreShift: new THREE.Color(0xc084fc),
+          poleColor: new THREE.Color(0xe0faff), coronaColor: new THREE.Color(0x818cf8),
+          jetInner: new THREE.Color(0xf0fdff), jetOuter: new THREE.Color(0xa855f7), jetAccent: new THREE.Color(0x38bdf8),
+          fieldColor: new THREE.Color(0x818cf8), fieldOpenColor: new THREE.Color(0x67e8f9), particleColor: new THREE.Color(0xe9d5ff),
+          diskInner: new THREE.Color(0xfde68a), diskMid: new THREE.Color(0xc084fc), diskOuter: new THREE.Color(0x22d3ee),
+          debrisGlow: new THREE.Color(0x67e8f9), debrisRim: new THREE.Color(0xc084fc),
+          bfieldText: '~10⁸ T', tempText: '~6 × 10⁵ K', basePeriodMs: 15.0
+        }
+      };
+
+      const container = document.getElementById('scene-container');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
+      } catch (err) {
+        document.getElementById('webgl-error').classList.remove('hidden');
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x060b14, 1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.96;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x070f1c, 0.0058);
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 450);
+
+      const orbit = {
+        theta: 0.72, phi: 1.16, radius: 21.5, targetTheta: 0.68, targetPhi: 1.14, targetRadius: 21.5,
+        targetLook: new THREE.Vector3(0, 0, 0), currentLook: new THREE.Vector3(0, 0, 0),
+        isDragging: false, lastX: 0, lastY: 0, lastPinchDist: 0, minRadius: 3.6, maxRadius: 48.0
+      };
+
+      function updateCamera(dt) {
+        if (state.layers.autoOrbit && !orbit.isDragging && !state.paused) orbit.targetTheta += dt * 0.11;
+        const damp = Math.min(1, dt * 6.5);
+        orbit.theta += (orbit.targetTheta - orbit.theta) * damp;
+        orbit.phi += (orbit.targetPhi - orbit.phi) * damp;
+        orbit.radius += (orbit.targetRadius - orbit.radius) * damp;
+        orbit.currentLook.lerp(orbit.targetLook, damp);
+        const sinPhi = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.currentLook.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+          orbit.currentLook.y + orbit.radius * Math.cos(orbit.phi),
+          orbit.currentLook.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.currentLook);
+      }
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => { orbit.isDragging = true; orbit.lastX = e.clientX; orbit.lastY = e.clientY; dom.setPointerCapture(e.pointerId); });
+      dom.addEventListener('pointermove', (e) => {
+        if (!orbit.isDragging) return;
+        const dx = e.clientX - orbit.lastX, dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX; orbit.lastY = e.clientY;
+        orbit.targetTheta -= dx * 0.0068;
+        orbit.targetPhi = Math.max(0.14, Math.min(Math.PI - 0.14, orbit.targetPhi - dy * 0.0068));
+      });
+      function endDrag(e) { orbit.isDragging = false; try { dom.releasePointerCapture(e.pointerId); } catch (_) {} }
+      dom.addEventListener('pointerup', endDrag);
+      dom.addEventListener('pointercancel', endDrag);
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.targetRadius = Math.max(orbit.minRadius, Math.min(orbit.maxRadius, orbit.targetRadius * (e.deltaY > 0 ? 1.09 : 0.91)));
+      }, { passive: false });
+      dom.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (orbit.lastPinchDist > 0) orbit.targetRadius = Math.max(orbit.minRadius, Math.min(orbit.maxRadius, orbit.targetRadius * (orbit.lastPinchDist / dist)));
+          orbit.lastPinchDist = dist;
+        }
+      }, { passive: false });
+      dom.addEventListener('touchend', () => { orbit.lastPinchDist = 0; });
+
+      function createGlowTexture(innerRGBA, midRGBA, outerRGBA) {
+        const size = 256, canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        g.addColorStop(0.0, innerRGBA); g.addColorStop(0.28, midRGBA); g.addColorStop(0.62, outerRGBA); g.addColorStop(1.0, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+        const tex = new THREE.CanvasTexture(canvas); tex.needsUpdate = true; return tex;
+      }
+
+      const softParticleTex = createGlowTexture('rgba(255,255,255,1)', 'rgba(180,230,255,0.65)', 'rgba(56,152,255,0.12)');
+      const coronaTex = createGlowTexture('rgba(255,255,255,0.92)', 'rgba(100,195,255,0.42)', 'rgba(28,88,220,0.08)');
+
+      const GLSL_NOISE = \`
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+        float noise(vec3 x) {
+          vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+            f.z
+          );
+        }
+        float fbm(vec3 p) {
+          float v = 0.0; float a = 0.52;
+          for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.04 + vec3(1.7, 9.2, 4.3); a *= 0.5; }
+          return v;
+        }
+      \`;
+
+      const bgGroup = new THREE.Group(); scene.add(bgGroup);
+      const STAR_COUNT = 3400, starPositions = new Float32Array(STAR_COUNT * 3), starColors = new Float32Array(STAR_COUNT * 3);
+      const spectral = [new THREE.Color(0x7df9ff), new THREE.Color(0xffffff), new THREE.Color(0xe879f9), new THREE.Color(0xc4b5fd), new THREE.Color(0xffd6a5), new THREE.Color(0xf9a8d4)];
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const inBand = i < STAR_COUNT * 0.42, theta = Math.random() * Math.PI * 2;
+        const phi = inBand ? Math.PI / 2 + (Math.random() - 0.5) * 0.48 * Math.pow(Math.random(), 0.7) : Math.acos(2 * Math.random() - 1);
+        const r = inBand ? 58 + Math.random() * 115 : 65 + Math.random() * 145;
+        let x = r * Math.sin(phi) * Math.cos(theta), y = r * Math.cos(phi), z = r * Math.sin(phi) * Math.sin(theta);
+        if (inBand) { const tilt = 0.46, ny = y * Math.cos(tilt) - z * Math.sin(tilt), nz = y * Math.sin(tilt) + z * Math.cos(tilt); y = ny; z = nz; }
+        starPositions[i * 3] = x; starPositions[i * 3 + 1] = y; starPositions[i * 3 + 2] = z;
+        const c = spectral[Math.floor(Math.random() * spectral.length)], b = 0.55 + Math.pow(Math.random(), 1.9) * 0.5;
+        starColors[i * 3] = c.r * b; starColors[i * 3 + 1] = c.g * b; starColors[i * 3 + 2] = c.b * b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+      bgGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.72, map: softParticleTex, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
+
+      const nebTexList = [
+        createGlowTexture('rgba(72, 168, 224, 0.28)', 'rgba(38, 96, 158, 0.14)', 'rgba(10, 26, 48, 0.0)'),
+        createGlowTexture('rgba(116, 196, 230, 0.24)', 'rgba(52, 108, 168, 0.12)', 'rgba(12, 24, 46, 0.0)'),
+        createGlowTexture('rgba(116, 152, 238, 0.16)', 'rgba(62, 82, 168, 0.08)', 'rgba(12, 18, 42, 0.0)'),
+        createGlowTexture('rgba(138, 112, 215, 0.20)', 'rgba(58, 62, 142, 0.09)', 'rgba(12, 16, 42, 0.0)')
+      ];
+      for (let i = 0; i < 26; i++) {
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: nebTexList[i % 4], transparent: true, opacity: 0.52 + Math.random() * 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const angle = (i / 26) * Math.PI * 2 + Math.random() * 0.35, dist = 48 + Math.random() * 52;
+        spr.position.set(Math.cos(angle) * dist, Math.sin(angle) * 18 + (Math.random() - 0.5) * 28, Math.sin(angle) * dist);
+        const sc = 46 + Math.random() * 52; spr.scale.set(sc * 1.25, sc * 0.68, 1); bgGroup.add(spr);
+      }
+
+      const STAR_RADIUS = 1.95;
+      const spinGroup = new THREE.Group(); scene.add(spinGroup);
+      const magGroup = new THREE.Group(); magGroup.rotation.z = THREE.MathUtils.degToRad(state.magTiltDeg); spinGroup.add(magGroup);
+
+      const starUniforms = {
+        uTime: { value: 0 }, uIntensity: { value: state.intensity },
+        uCoreHot: { value: PALETTES.pulsar.coreHot.clone() }, uCoreMid: { value: PALETTES.pulsar.coreMid.clone() },
+        uCoreCool: { value: PALETTES.pulsar.coreCool.clone() }, uCoreShift: { value: PALETTES.pulsar.coreShift.clone() },
+        uPoleColor: { value: PALETTES.pulsar.poleColor.clone() }, uCracks: { value: 0.25 }
+      };
+      const starVert = \`varying vec3 vNormal; varying vec3 vLocalPos; varying vec3 vViewDir;
+        void main() { vLocalPos = normalize(position); vNormal = normalize(normalMatrix * normal); vec4 mvPos = modelViewMatrix * vec4(position, 1.0); vViewDir = normalize(-mvPos.xyz); gl_Position = projectionMatrix * mvPos; }\`;
+      const starFrag = \`uniform float uTime; uniform float uIntensity; uniform vec3 uCoreHot; uniform vec3 uCoreMid; uniform vec3 uCoreCool; uniform vec3 uCoreShift; uniform vec3 uPoleColor; uniform float uCracks;
+        varying vec3 vNormal; varying vec3 vLocalPos; varying vec3 vViewDir; \${GLSL_NOISE}
+        void main() {
+          vec3 p = vec3(vLocalPos.x * 2.5, vLocalPos.y * 4.4, vLocalPos.z * 2.5);
+          float q1 = fbm(p + vec3(uTime * 0.14, -uTime * 0.08, uTime * 0.11));
+          float q2 = fbm(p * 1.85 + vec3(q1 * 1.7, -q1 * 1.2, q1 * 1.5) - vec3(uTime * 0.18, 0.0, uTime * 0.1));
+          float wisps = fbm(p * 3.2 + vec3(q2 * 1.9, q1 * 1.1, -q2 * 1.4));
+          float ridge = pow(1.0 - abs(wisps * 2.0 - 1.0), 2.2);
+          float fine = fbm(vLocalPos * 9.5 + vec3(uTime * 0.2, 0.0, -uTime * 0.16));
+          float poleFactor = pow(abs(vLocalPos.y), 5.5); float poleHot = pow(abs(vLocalPos.y), 11.0);
+          float plasma = clamp(q2 * 0.55 + ridge * 0.55 + fine * 0.16, 0.0, 1.0);
+          vec3 col = mix(uCoreCool, uCoreMid, smoothstep(0.18, 0.68, plasma));
+          col = mix(col, uCoreShift, smoothstep(0.5, 0.84, plasma) * 0.85);
+          col = mix(col, uCoreHot, smoothstep(0.68, 0.96, ridge * 0.82 + q2 * 0.35));
+          float crackRidge = 1.0 - abs(fbm(vLocalPos * 6.8 + vec3(0.0, uTime * 0.08, 0.0)) * 2.0 - 1.0);
+          col += uCoreHot * (smoothstep(0.79, 0.96, crackRidge) * (uCracks * 0.55)) * 0.9;
+          col = mix(col, uPoleColor * 1.25, clamp(poleFactor * 0.68 + poleHot * 0.45, 0.0, 1.0));
+          float ndv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+          col += mix(uCoreMid, uCoreHot, 0.52) * pow(1.0 - ndv, 2.2) * 1.25;
+          col *= (0.72 + 0.34 * ndv);
+          gl_FragColor = vec4(col * (0.78 + 0.22 * uIntensity), 1.0);
+        }\`;
+      const starMeshFull = new THREE.Mesh(new THREE.SphereGeometry(STAR_RADIUS, 96, 64), new THREE.ShaderMaterial({ uniforms: starUniforms, vertexShader: starVert, fragmentShader: starFrag }));
+      magGroup.add(starMeshFull);
+
+      const cutawayGroup = new THREE.Group(); cutawayGroup.visible = false; magGroup.add(cutawayGroup);
+      const cutPhiLen = Math.PI * 1.5;
+      cutawayGroup.add(new THREE.Mesh(new THREE.SphereGeometry(STAR_RADIUS, 72, 48, 0.0, cutPhiLen, 0, Math.PI), new THREE.ShaderMaterial({ uniforms: starUniforms, vertexShader: starVert, fragmentShader: starFrag, side: THREE.DoubleSide })));
+      [{ r: STAR_RADIUS * 0.87, color: 0x38bdf8, emissive: 0x0ea5e9 }, { r: STAR_RADIUS * 0.68, color: 0x818cf8, emissive: 0x4f46e5 }, { r: STAR_RADIUS * 0.36, color: 0xfef08a, emissive: 0xf59e0b }].forEach((layer, idx) => {
+        cutawayGroup.add(new THREE.Mesh(new THREE.SphereGeometry(layer.r, 56, 40, 0.0, idx === 2 ? Math.PI * 2 : cutPhiLen, 0, Math.PI), new THREE.MeshStandardMaterial({ color: layer.color, emissive: layer.emissive, emissiveIntensity: idx === 2 ? 1.8 : 0.78, roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide })));
+      });
+      function createCutCapTexture() {
+        const size = 512, canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d'), cx = size / 2, cy = size / 2, R = size / 2;
+        const drawRing = (rr, a, b) => { const g = ctx.createRadialGradient(cx, cy, rr * R * 0.6, cx, cy, rr * R); g.addColorStop(0, a); g.addColorStop(1, b); ctx.beginPath(); ctx.arc(cx, cy, rr * R, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); };
+        drawRing(1.0, '#7dd3fc', '#1e3a8a'); drawRing(0.87, '#38bdf8', '#0369a1'); drawRing(0.68, '#a5b4fc', '#3730a3'); drawRing(0.36, '#ffffff', '#f59e0b');
+        [0.87, 0.68, 0.36].forEach((rr) => { ctx.beginPath(); ctx.arc(cx, cy, rr * R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); });
+        const tex = new THREE.CanvasTexture(canvas); tex.needsUpdate = true; return tex;
+      }
+      const capMat = new THREE.MeshBasicMaterial({ map: createCutCapTexture(), transparent: true, side: THREE.DoubleSide });
+      const capMesh1 = new THREE.Mesh(new THREE.CircleGeometry(STAR_RADIUS * 0.999, 64, -Math.PI / 2, Math.PI), capMat); capMesh1.rotation.y = Math.PI; cutawayGroup.add(capMesh1);
+      const capMesh2 = new THREE.Mesh(new THREE.CircleGeometry(STAR_RADIUS * 0.999, 64, -Math.PI / 2, Math.PI), capMat); capMesh2.rotation.y = -Math.PI / 2; cutawayGroup.add(capMesh2);
+      const cutLight1 = new THREE.PointLight(0xffffff, 1.8, 12); cutLight1.position.set(4, 3, 4); scene.add(cutLight1);
+      scene.add(new THREE.AmbientLight(0x6ea8ff, 0.55));
+
+      const coronaUniforms = { uColor: { value: PALETTES.pulsar.coronaColor.clone() }, uIntensity: { value: state.intensity } };
+      magGroup.add(new THREE.Mesh(new THREE.SphereGeometry(STAR_RADIUS * 1.24, 64, 48), new THREE.ShaderMaterial({
+        uniforms: coronaUniforms,
+        vertexShader: \`varying vec3 vNormal; varying vec3 vViewDir; void main() { vNormal = normalize(normalMatrix * normal); vec4 mvPos = modelViewMatrix * vec4(position, 1.0); vViewDir = normalize(-mvPos.xyz); gl_Position = projectionMatrix * mvPos; }\`,
+        fragmentShader: \`uniform vec3 uColor; uniform float uIntensity; varying vec3 vNormal; varying vec3 vViewDir; void main() { float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 3.4); gl_FragColor = vec4(uColor * (0.85 + 0.25 * uIntensity), rim * 0.46 * uIntensity); }\`,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide
+      })));
+      const haloSpriteMat = new THREE.SpriteMaterial({ map: coronaTex, color: PALETTES.pulsar.coronaColor.clone(), transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending });
+      const haloSprite = new THREE.Sprite(haloSpriteMat); haloSprite.scale.set(STAR_RADIUS * 4.8, STAR_RADIUS * 4.8, 1); magGroup.add(haloSprite);
+
+      function createFlareCrownTexture() {
+        const size = 512, c = document.createElement('canvas'); c.width = size; c.height = size;
+        const ctx = c.getContext('2d'), cx = size / 2, cy = size / 2;
+        const g = ctx.createRadialGradient(cx, cy, size * 0.14, cx, cy, size * 0.48);
+        g.addColorStop(0.0, 'rgba(195, 240, 255, 0.72)'); g.addColorStop(0.32, 'rgba(56, 172, 255, 0.34)'); g.addColorStop(0.68, 'rgba(20, 88, 195, 0.08)'); g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+        ctx.save(); ctx.translate(cx, cy);
+        for (let i = 0; i < 72; i++) {
+          const ang = (i / 72) * Math.PI * 2, isPolar = Math.pow(Math.abs(Math.sin(ang)), 4.0);
+          const len = size * (0.28 + 0.12 * Math.abs(Math.sin(i * 7.3)) + isPolar * 0.1);
+          const rg = ctx.createLinearGradient(0, 0, Math.cos(ang) * len, Math.sin(ang) * len);
+          rg.addColorStop(0.38, 'rgba(220, 248, 255, 0.0)'); rg.addColorStop(0.46, \`rgba(170, 232, 255, \${(0.22 + isPolar * 0.32).toFixed(2)})\`); rg.addColorStop(1.0, 'rgba(40, 150, 255, 0.0)');
+          ctx.strokeStyle = rg; ctx.lineWidth = 1.6 + (i % 3) * 1.4; ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * size * 0.14, Math.sin(ang) * size * 0.14); ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len); ctx.stroke();
+        }
+        ctx.restore(); const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+      }
+      const flareCrownMat = new THREE.SpriteMaterial({ map: createFlareCrownTexture(), color: 0xa6e4ff, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flareCrownSprite = new THREE.Sprite(flareCrownMat); flareCrownSprite.scale.set(STAR_RADIUS * 3.85, STAR_RADIUS * 3.85, 1); magGroup.add(flareCrownSprite);
+
+      const lensRingMat = new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(0x38e8ff) }, uColor2: { value: new THREE.Color(0xe879f9) } },
+        vertexShader: \`varying vec2 vPos; void main() { vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`,
+        fragmentShader: \`uniform vec3 uColor; uniform vec3 uColor2; varying vec2 vPos; void main() { float r = length(vPos); float t = clamp((r - \${STAR_RADIUS * 1.12}) / \${(STAR_RADIUS * 0.36).toFixed(3)}, 0.0, 1.0); float ang = atan(vPos.y, vPos.x); vec3 col = mix(uColor, uColor2, smoothstep(0.15, 0.85, t) * 0.75 + 0.25 * (0.5 + 0.5 * sin(ang * 2.0))); float glow = sin(t * 3.14159265); gl_FragColor = vec4(col * 1.35, glow * glow * 0.32); }\`,
+        transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const lensRing = new THREE.Mesh(new THREE.RingGeometry(STAR_RADIUS * 1.12, STAR_RADIUS * 1.48, 96), lensRingMat); scene.add(lensRing);
+
+      const jetGroup = new THREE.Group(); magGroup.add(jetGroup);
+      const jetUniforms = { uTime: { value: 0 }, uIntensity: { value: state.intensity }, uColorInner: { value: PALETTES.pulsar.jetInner.clone() }, uColorOuter: { value: PALETTES.pulsar.jetOuter.clone() }, uColorAccent: { value: PALETTES.pulsar.jetAccent.clone() } };
+      const jetVert = \`varying vec2 vUv; varying vec3 vNormal; varying vec3 vViewDir; void main() { vUv = uv; vNormal = normalize(normalMatrix * normal); vec4 mvPos = modelViewMatrix * vec4(position, 1.0); vViewDir = normalize(-mvPos.xyz); gl_Position = projectionMatrix * mvPos; }\`;
+      const jetFrag = \`uniform float uTime; uniform float uIntensity; uniform vec3 uColorInner; uniform vec3 uColorOuter; uniform vec3 uColorAccent; varying vec2 vUv; varying vec3 vNormal; varying vec3 vViewDir; \${GLSL_NOISE}
+        void main() {
+          float along = vUv.y; float angle = vUv.x * 6.283185;
+          float rays = pow(0.5 + 0.5 * sin(angle * 4.0 + uTime * 0.4), 6.0);
+          float n1 = fbm(vec3(cos(angle) * 1.8, sin(angle) * 1.8, along * 4.5 - uTime * 3.2));
+          float streak = smoothstep(0.28, 0.92, n1 * 0.55 + rays * 0.68);
+          float alpha = smoothstep(0.0, 0.07, along) * pow(1.0 - along, 1.35) * pow(abs(dot(normalize(vNormal), normalize(vViewDir))), 1.6) * (0.24 + 0.58 * streak) * 0.46 * uIntensity;
+          vec3 col = mix(mix(uColorAccent, uColorOuter, smoothstep(0.12, 0.9, along)), uColorInner, rays * 0.52 + pow(1.0 - along, 3.0) * 0.35);
+          gl_FragColor = vec4(col, alpha);
+        }\`;
+      const JET_LEN = 16.5;
+      function buildJetCone(topR, botR, length, dirSign) {
+        const geo = new THREE.CylinderGeometry(topR, botR, length, 48, 28, true), uvs = geo.attributes.uv;
+        for (let i = 0; i < uvs.count; i++) uvs.setY(i, dirSign > 0 ? uvs.getY(i) : 1.0 - uvs.getY(i));
+        geo.translate(0, dirSign * (length / 2 + STAR_RADIUS * 0.88), 0);
+        return new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: jetUniforms, vertexShader: jetVert, fragmentShader: jetFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      }
+      jetGroup.add(buildJetCone(2.35, 0.24, JET_LEN, 1), buildJetCone(1.05, 0.14, JET_LEN * 0.92, 1), buildJetCone(0.24, 2.35, JET_LEN, -1), buildJetCone(0.14, 1.05, JET_LEN * 0.92, -1));
+      const poleFlareMat = new THREE.SpriteMaterial({ map: softParticleTex, color: 0xc8eeff, transparent: true, opacity: 0.48, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flareN = new THREE.Sprite(poleFlareMat); flareN.position.set(0, STAR_RADIUS * 1.01, 0); flareN.scale.set(2.4, 2.4, 1); jetGroup.add(flareN);
+      const flareS = new THREE.Sprite(poleFlareMat); flareS.position.set(0, -STAR_RADIUS * 1.01, 0); flareS.scale.set(2.4, 2.4, 1); jetGroup.add(flareS);
+
+      const fieldGroup = new THREE.Group(); magGroup.add(fieldGroup);
+      const closedLineMat = new THREE.MeshBasicMaterial({ color: PALETTES.pulsar.fieldColor.clone(), transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
+      const closedGlowMat = new THREE.MeshBasicMaterial({ color: 0x3bb8ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
+      const openLineMat = new THREE.MeshBasicMaterial({ color: PALETTES.pulsar.fieldOpenColor.clone(), transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending, depthWrite: false });
+      const dipoleCurves = [];
+      [4.4, 6.6, 9.2].forEach((Rmax, sIdx) => {
+        const minTheta = Math.asin(Math.sqrt((STAR_RADIUS * 0.96) / Rmax));
+        for (let a = 0; a < 10; a++) {
+          const phi = (a / 10) * Math.PI * 2 + sIdx * 0.18, pts = [];
+          for (let i = 0; i <= 56; i++) {
+            const theta = minTheta + (i / 56) * (Math.PI - 2 * minTheta), r = Rmax * Math.pow(Math.sin(theta), 2);
+            pts.push(new THREE.Vector3(r * Math.sin(theta) * Math.cos(phi), r * Math.cos(theta), r * Math.sin(theta) * Math.sin(phi)));
+          }
+          const curve = new THREE.CatmullRomCurve3(pts);
+          fieldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 52, 0.032 + sIdx * 0.008, 6, false), closedLineMat));
+          if (a % 2 === 0 || sIdx >= 1) fieldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.095 + sIdx * 0.025, 6, false), closedGlowMat));
+          dipoleCurves.push(pts);
+        }
+      });
+      for (let a = 0; a < 6; a++) {
+        const phi = (a / 6) * Math.PI * 2;
+        [1, -1].forEach((dir) => {
+          const pts = [];
+          for (let i = 0; i <= 24; i++) { const t = i / 24, spread = 0.14 + Math.pow(t, 1.15) * 2.15; pts.push(new THREE.Vector3(Math.cos(phi) * spread, dir * (STAR_RADIUS * 0.94 + t * 14.5), Math.sin(phi) * spread)); }
+          fieldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.026, 6, false), openLineMat));
+        });
+      }
+
+      const particleGroup = new THREE.Group(); magGroup.add(particleGroup);
+      const JET_PARTICLES = 620, jetPPos = new Float32Array(JET_PARTICLES * 3), jetPData = [];
+      for (let i = 0; i < JET_PARTICLES; i++) jetPData.push({ dir: i % 2 === 0 ? 1 : -1, life: Math.random(), angle: Math.random() * Math.PI * 2, speed: 0.5 + Math.random() * 0.85, spread: 0.3 + Math.random() * 0.95 });
+      const jetPGeo = new THREE.BufferGeometry(); jetPGeo.setAttribute('position', new THREE.BufferAttribute(jetPPos, 3));
+      const jetPMat = new THREE.PointsMaterial({ size: 0.26, map: softParticleTex, color: PALETTES.pulsar.particleColor.clone(), transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
+      particleGroup.add(new THREE.Points(jetPGeo, jetPMat));
+
+      const FIELD_PARTICLES = dipoleCurves.length * 2, fieldPPos = new Float32Array(FIELD_PARTICLES * 3), fieldPData = [];
+      for (let i = 0; i < FIELD_PARTICLES; i++) fieldPData.push({ curveIdx: i % dipoleCurves.length, t: Math.random(), speed: 0.14 + Math.random() * 0.2 });
+      const fieldPGeo = new THREE.BufferGeometry(); fieldPGeo.setAttribute('position', new THREE.BufferAttribute(fieldPPos, 3));
+      const fieldPMat = new THREE.PointsMaterial({ size: 0.3, map: softParticleTex, color: PALETTES.pulsar.particleColor.clone(), transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+      particleGroup.add(new THREE.Points(fieldPGeo, fieldPMat));
+
+      function updateParticles(dt) {
+        const speedMul = (0.45 + state.spinSpeed * 0.55) * (0.65 + state.intensity * 0.4);
+        for (let i = 0; i < JET_PARTICLES; i++) {
+          const d = jetPData[i]; d.life = (d.life + dt * d.speed * 0.72 * speedMul) % 1.0;
+          const t = d.life, r = (0.12 + t * 1.95) * d.spread, ang = d.angle + t * 3.8 * d.dir;
+          jetPPos[i * 3] = Math.cos(ang) * r; jetPPos[i * 3 + 1] = d.dir * (STAR_RADIUS * 0.95 + t * JET_LEN * 0.96); jetPPos[i * 3 + 2] = Math.sin(ang) * r;
+        }
+        jetPGeo.attributes.position.needsUpdate = true;
+        for (let i = 0; i < FIELD_PARTICLES; i++) {
+          const d = fieldPData[i]; d.t = (d.t + dt * d.speed * (0.55 + state.spinSpeed * 0.4)) % 1.0;
+          const pts = dipoleCurves[d.curveIdx], idxF = d.t * (pts.length - 1), idx0 = Math.floor(idxF), idx1 = Math.min(pts.length - 1, idx0 + 1), frac = idxF - idx0;
+          fieldPPos[i * 3] = pts[idx0].x + (pts[idx1].x - pts[idx0].x) * frac; fieldPPos[i * 3 + 1] = pts[idx0].y + (pts[idx1].y - pts[idx0].y) * frac; fieldPPos[i * 3 + 2] = pts[idx0].z + (pts[idx1].z - pts[idx0].z) * frac;
+        }
+        fieldPGeo.attributes.position.needsUpdate = true;
+      }
+
+      const diskGroup = new THREE.Group(); diskGroup.visible = state.layers.disk; scene.add(diskGroup);
+      const diskUniforms = { uTime: { value: 0 }, uColorInner: { value: PALETTES.pulsar.diskInner.clone() }, uColorMid: { value: PALETTES.pulsar.diskMid.clone() }, uColorOuter: { value: PALETTES.pulsar.diskOuter.clone() }, uIntensity: { value: state.intensity } };
+      const diskGeo = new THREE.RingGeometry(STAR_RADIUS * 1.65, 9.6, 128, 8); diskGeo.rotateX(-Math.PI / 2);
+      diskGroup.add(new THREE.Mesh(diskGeo, new THREE.ShaderMaterial({
+        uniforms: diskUniforms,
+        vertexShader: \`varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`,
+        fragmentShader: \`uniform float uTime; uniform vec3 uColorInner; uniform vec3 uColorMid; uniform vec3 uColorOuter; uniform float uIntensity; varying vec3 vPos; \${GLSL_NOISE}
+          void main() {
+            float r = length(vPos.xz); float t = clamp((r - 3.2) / 6.4, 0.0, 1.0); float angle = atan(vPos.z, vPos.x);
+            float swirl = angle + (1.0 / (0.24 + t)) * 2.15 - uTime * (1.05 - t * 0.52);
+            float n = fbm(vec3(cos(swirl) * 2.5, sin(swirl) * 2.5, r * 1.55));
+            float n2 = fbm(vec3(sin(swirl * 1.3) * 3.2, r * 2.2, cos(swirl) * 2.4 - uTime * 0.3));
+            float bands = 0.5 + 0.5 * sin(r * 8.2 - swirl * 2.0 + n * 4.8);
+            float alpha = smoothstep(0.0, 0.12, t) * pow(1.0 - t, 1.35) * (0.32 + 0.62 * (n * 0.65 + n2 * 0.45) * (0.45 + 0.55 * bands)) * 0.92 * uIntensity;
+            vec3 col = mix(uColorInner, uColorMid, smoothstep(0.05, 0.48, t + n * 0.14));
+            col = mix(col, uColorOuter, smoothstep(0.42, 0.96, t + n2 * 0.16)) + vec3(0.22, 0.85, 1.0) * smoothstep(0.68, 0.98, n * bands) * 0.45;
+            gl_FragColor = vec4(col * 1.45, alpha);
+          }\`,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+      })));
+      const DISK_PARTICLES = 900, dPos = new Float32Array(DISK_PARTICLES * 3), dData = [];
+      for (let i = 0; i < DISK_PARTICLES; i++) { const r = 3.4 + Math.random() * 6.0; dData.push({ r, a: Math.random() * Math.PI * 2, y: (Math.random() - 0.5) * (0.15 + (r - 3.2) * 0.045), speed: 1.8 / Math.pow(r, 0.9) }); }
+      const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+      diskGroup.add(new THREE.Points(dGeo, new THREE.PointsMaterial({ size: 0.16, map: softParticleTex, color: 0xcfe8ff, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false })));
+      function updateDiskParticles(dt) {
+        if (!diskGroup.visible) return;
+        for (let i = 0; i < DISK_PARTICLES; i++) { const p = dData[i]; p.a += dt * p.speed * 0.9; dPos[i * 3] = Math.cos(p.a) * p.r; dPos[i * 3 + 1] = p.y; dPos[i * 3 + 2] = Math.sin(p.a) * p.r; }
+        dGeo.attributes.position.needsUpdate = true;
+      }
+
+      const debrisGroup = new THREE.Group(); debrisGroup.visible = state.layers.debris; scene.add(debrisGroup);
+      const debrisRimLightA = new THREE.PointLight(0x38e8ff, 3.2, 26); scene.add(debrisRimLightA);
+      const debrisRimLightB = new THREE.PointLight(0xe879f9, 2.2, 32); debrisRimLightB.position.set(-10, 6, 8); scene.add(debrisRimLightB);
+      const debrisRimLightC = new THREE.PointLight(0xfbbf24, 1.1, 28); debrisRimLightC.position.set(9, -5, -7); scene.add(debrisRimLightC);
+      function makeShardGeo(baseType, seed) {
+        const g = baseType === 0 ? new THREE.DodecahedronGeometry(0.5, 0) : (baseType === 1 ? new THREE.IcosahedronGeometry(0.48, 0) : new THREE.OctahedronGeometry(0.52, 0));
+        const pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) { const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i), s = 0.72 + 0.56 * Math.abs(Math.sin(vx * 7.3 + vy * 11.1 + vz * 5.7 + seed)); pos.setXYZ(i, vx * s, vy * s * (0.65 + 0.5 * Math.abs(Math.cos(seed + i))), vz * s); }
+        g.computeVertexNormals(); return g;
+      }
+      const shardGeos = [makeShardGeo(0, 1.3), makeShardGeo(1, 2.7), makeShardGeo(2, 4.9), makeShardGeo(0, 7.1)];
+      const debrisMatRock = new THREE.MeshStandardMaterial({ color: 0x2b1812, emissive: 0xff7b29, emissiveIntensity: 0.42, roughness: 0.68, metalness: 0.3, flatShading: true });
+      const debrisMatCrystal = new THREE.MeshStandardMaterial({ color: 0x9be7ff, emissive: 0x67e8f9, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.55, flatShading: true });
+      const debrisMatHot = new THREE.MeshStandardMaterial({ color: 0x471d0f, emissive: 0xff9233, emissiveIntensity: 0.88, roughness: 0.48, metalness: 0.25, flatShading: true });
+      const debrisItems = [];
+      for (let i = 0; i < 135; i++) {
+        const isHero = i < 24, r = isHero ? (6.8 + Math.random() * 7.2) : (5.0 + Math.random() * 10.2), scaleBase = isHero ? (0.14 + Math.random() * 0.22) : (0.06 + Math.random() * 0.13);
+        const mesh = new THREE.Mesh(shardGeos[i % 4], i % 5 === 0 ? debrisMatCrystal : (i % 4 === 0 ? debrisMatHot : debrisMatRock));
+        mesh.scale.set(scaleBase * (0.8 + Math.random() * 0.75), scaleBase * (0.65 + Math.random() * 0.7), scaleBase * (0.8 + Math.random() * 0.8));
+        mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI); debrisGroup.add(mesh);
+        debrisItems.push({ mesh, r, angle: Math.random() * Math.PI * 2, incl: (Math.random() - 0.5) * 0.85, yOff: (Math.random() - 0.5) * 4.4, orbitSpeed: (0.85 + Math.random() * 0.45) / Math.pow(r, 0.82), rotX: (Math.random() - 0.5) * 1.4, rotY: (Math.random() - 0.5) * 1.6, rotZ: (Math.random() - 0.5) * 1.2 });
+      }
+      const DUST_COUNT = 1800, dustPos = new Float32Array(DUST_COUNT * 3), dustCol = new Float32Array(DUST_COUNT * 3), dustData = [];
+      const dustPalette = [new THREE.Color(0x38e8ff), new THREE.Color(0xe879f9), new THREE.Color(0xa855f7), new THREE.Color(0xf9a8d4), new THREE.Color(0xffdfa8)];
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const r = 3.0 + Math.random() * 9.8; dustData.push({ r, a: Math.random() * Math.PI * 2, y: (Math.random() - 0.5) * (0.6 + (r - 2.8) * 0.24), speed: (0.9 + Math.random() * 0.55) / Math.pow(r, 0.8) });
+        const dc = dustPalette[i % 5], br = 0.55 + Math.random() * 0.45;
+        dustCol[i * 3] = dc.r * br; dustCol[i * 3 + 1] = dc.g * br; dustCol[i * 3 + 2] = dc.b * br;
+      }
+      const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3)); dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+      debrisGroup.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.22, map: softParticleTex, vertexColors: true, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })));
+      function updateDebris(dt) {
+        if (!debrisGroup.visible) return;
+        const mul = 0.55 + state.spinSpeed * 0.28;
+        for (let i = 0; i < debrisItems.length; i++) {
+          const d = debrisItems[i]; d.angle += dt * d.orbitSpeed * mul;
+          d.mesh.position.set(Math.cos(d.angle) * d.r, d.yOff + Math.sin(d.angle) * d.r * d.incl * 0.42, Math.sin(d.angle) * d.r);
+          d.mesh.rotation.x += dt * d.rotX; d.mesh.rotation.y += dt * d.rotY; d.mesh.rotation.z += dt * d.rotZ;
+        }
+        for (let i = 0; i < DUST_COUNT; i++) { const p = dustData[i]; p.a += dt * p.speed * mul; dustPos[i * 3] = Math.cos(p.a) * p.r; dustPos[i * 3 + 1] = p.y; dustPos[i * 3 + 2] = Math.sin(p.a) * p.r; }
+        dustGeo.attributes.position.needsUpdate = true;
+      }
+
+      const nebulaWebGroup = new THREE.Group(); nebulaWebGroup.visible = state.layers.nebulaWeb; scene.add(nebulaWebGroup);
+      const innerMistTex = createGlowTexture('rgba(96, 182, 232, 0.18)', 'rgba(42, 98, 158, 0.09)', 'rgba(12, 28, 56, 0.0)');
+      for (let i = 0; i < 10; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: innerMistTex, transparent: true, opacity: 0.22 + Math.random() * 0.14, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const a = Math.random() * Math.PI * 2, dist = 2.2 + Math.random() * 7.8, sc = 8.5 + Math.random() * 9.5;
+        sp.position.set(Math.cos(a) * dist, (Math.random() - 0.5) * 4.5, Math.sin(a) * dist); sp.scale.set(sc * 1.25, sc * 0.9, 1); nebulaWebGroup.add(sp);
+      }
+
+      const rippleUniforms = { uTime: { value: 0 } };
+      const rippleGroup = new THREE.Group(); rippleGroup.rotation.z = THREE.MathUtils.degToRad(26); rippleGroup.rotation.x = THREE.MathUtils.degToRad(14); nebulaWebGroup.add(rippleGroup);
+      [3.1, 4.15, 5.3, 6.55, 7.9].forEach((rr, idx) => {
+        const rGeo = new THREE.RingGeometry(rr - 0.36, rr + 0.36, 128); rGeo.rotateX(-Math.PI / 2);
+        rippleGroup.add(new THREE.Mesh(rGeo, new THREE.ShaderMaterial({
+          uniforms: { uTime: rippleUniforms.uTime, uPhase: { value: idx * 1.35 }, uBaseR: { value: rr } },
+          vertexShader: \`varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`,
+          fragmentShader: \`uniform float uTime; uniform float uPhase; uniform float uBaseR; varying vec3 vPos; void main() { float r = length(vPos.xz); float d = abs(r - uBaseR) / 0.36; float band = exp(-d * d * 3.8); float ang = atan(vPos.z, vPos.x); float wave = 0.5 + 0.5 * sin(ang * 2.0 - uTime * 1.15 + uPhase); vec3 col = mix(vec3(0.42, 0.88, 1.0), vec3(0.76, 0.58, 1.0), smoothstep(0.15, 0.72, d + wave * 0.25)); col = mix(col, vec3(1.0, 0.86, 0.48), pow(wave, 2.8) * 0.52); gl_FragColor = vec4(col * 1.25, band * (0.32 + 0.68 * smoothstep(-0.3, 0.85, sin(ang + uPhase * 0.7))) * (0.48 - uPhase * 0.055)); }\`,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        })));
+      });
+
+      const webShellUniforms = { uTime: { value: 0 } };
+      const cosmicSkyDome = new THREE.Mesh(new THREE.SphereGeometry(220, 64, 48), new THREE.ShaderMaterial({
+        uniforms: { uTime: webShellUniforms.uTime },
+        vertexShader: \`varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`,
+        fragmentShader: \`uniform float uTime; varying vec3 vDir; \${GLSL_NOISE} void main() { vec3 d = normalize(vDir); float planeDist = abs(d.y * 0.86 - d.x * 0.38 + d.z * 0.32); float bandMask = exp(-planeDist * planeDist * 4.2); float wideMask = exp(-planeDist * planeDist * 1.4); vec3 p = d * 2.6 + vec3(uTime * 0.004, -uTime * 0.002, 0.0); float n1 = fbm(p); float n2 = fbm(p * 2.15 + n1 * 1.6); vec3 mist = mix(vec3(0.072, 0.048, 0.175), vec3(0.036, 0.105, 0.225), smoothstep(0.25, 0.78, n1)); vec3 col = vec3(0.009, 0.018, 0.048) + mist * smoothstep(0.28, 0.85, n2 * 0.65 + n1 * 0.45) * wideMask * (0.58 + 0.42 * bandMask) + vec3(0.055, 0.14, 0.28) * pow(bandMask, 2.4) * smoothstep(0.42, 0.88, n1) * 0.35; gl_FragColor = vec4(col, 1.0); }\`,
+        side: THREE.BackSide, depthWrite: false
+      }));
+      nebulaWebGroup.add(cosmicSkyDome);
+
+      const FILAMENT_WISPS = 4400, wispPos = new Float32Array(FILAMENT_WISPS * 3), wispCol = new Float32Array(FILAMENT_WISPS * 3);
+      const filOrange = new THREE.Color(0x4da6ff), filGold = new THREE.Color(0xa78bfa), filRust = new THREE.Color(0x38bdf8), filTeal = new THREE.Color(0x67e8f9), filViolet = new THREE.Color(0xf472b6);
+      let wIdx = 0;
+      for (let s = 0; s < 48 && wIdx < FILAMENT_WISPS; s++) {
+        let theta = ((s % 3) / 3) * Math.PI * 2 + (Math.random() - 0.5) * 1.1, r = 20 + Math.random() * 34, yBase = (Math.random() - 0.5) * 26;
+        const ptsPerStrand = Math.floor(FILAMENT_WISPS / 48), isWarm = s % 4 !== 0, swirlDir = Math.random() > 0.35 ? 1 : -1;
+        for (let k = 0; k < ptsPerStrand && wIdx < FILAMENT_WISPS; k++) {
+          theta += swirlDir * (0.028 + Math.random() * 0.018); r += 0.36 + (Math.random() - 0.42) * 0.55; yBase += (Math.random() - 0.5) * 0.95;
+          const jitter = (Math.random() - 0.5) * 1.85, x = Math.cos(theta) * r + jitter, z = Math.sin(theta) * r + jitter, y = yBase + Math.sin(theta + (k / ptsPerStrand) * 2.0) * 6.5, tilt = 0.38;
+          wispPos[wIdx * 3] = x; wispPos[wIdx * 3 + 1] = y * Math.cos(tilt) - z * Math.sin(tilt); wispPos[wIdx * 3 + 2] = y * Math.sin(tilt) + z * Math.cos(tilt);
+          const tMix = Math.random(), c = isWarm ? (tMix < 0.35 ? filRust : (tMix < 0.78 ? filOrange : filGold)) : (tMix < 0.6 ? filTeal : filViolet);
+          const br = (0.38 + Math.sin((k / ptsPerStrand) * Math.PI) * 0.62) * (0.65 + Math.random() * 0.35);
+          wispCol[wIdx * 3] = c.r * br; wispCol[wIdx * 3 + 1] = c.g * br; wispCol[wIdx * 3 + 2] = c.b * br; wIdx++;
+        }
+      }
+      const wispGeo = new THREE.BufferGeometry(); wispGeo.setAttribute('position', new THREE.BufferAttribute(wispPos, 3)); wispGeo.setAttribute('color', new THREE.BufferAttribute(wispCol, 3));
+      const wispCloud = new THREE.Points(wispGeo, new THREE.PointsMaterial({ size: 0.95, map: softParticleTex, vertexColors: true, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }));
+      nebulaWebGroup.add(wispCloud);
+
+      const floatTexes = [
+        createGlowTexture('rgba(96, 178, 255, 0.24)', 'rgba(48, 108, 210, 0.10)', 'rgba(10, 24, 58, 0.0)'),
+        createGlowTexture('rgba(168, 128, 255, 0.22)', 'rgba(98, 62, 188, 0.09)', 'rgba(18, 10, 48, 0.0)'),
+        createGlowTexture('rgba(244, 132, 198, 0.18)', 'rgba(142, 62, 152, 0.08)', 'rgba(28, 10, 38, 0.0)'),
+        createGlowTexture('rgba(78, 220, 242, 0.20)', 'rgba(34, 118, 168, 0.09)', 'rgba(8, 28, 48, 0.0)')
+      ];
+      for (let i = 0; i < 36; i++) {
+        const fs = new THREE.Sprite(new THREE.SpriteMaterial({ map: floatTexes[i % 4], transparent: true, opacity: 0.34 + Math.random() * 0.26, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), dist = 24 + Math.random() * 48, sc = 4.2 + Math.random() * 6.8;
+        fs.position.set(dist * Math.sin(ph) * Math.cos(th), dist * Math.cos(ph) * 0.72, dist * Math.sin(ph) * Math.sin(th));
+        fs.scale.set(sc * (1.1 + Math.random() * 0.55), sc * (0.68 + Math.random() * 0.35), 1); nebulaWebGroup.add(fs);
+      }
+
+      function createSpikeStarTexture() {
+        const size = 256, c = document.createElement('canvas'); c.width = size; c.height = size;
+        const ctx = c.getContext('2d'), cx = size / 2, cy = size / 2, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 56);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(210,238,255,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+        const drawSpike = (dx, dy) => { const sg = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.47, 'rgba(210,236,255,0.65)'); sg.addColorStop(0.5, 'rgba(255,255,255,1)'); sg.addColorStop(0.53, 'rgba(210,236,255,0.65)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = sg; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke(); };
+        drawSpike(118, 0); drawSpike(0, 118); const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+      }
+      const spikeTex = createSpikeStarTexture();
+      for (let i = 0; i < 24; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spikeTex, color: i % 3 === 0 ? 0xffefd6 : 0xe0f2fe, transparent: true, opacity: 0.72 + Math.random() * 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), dist = 13 + Math.random() * 24, sz = 1.4 + Math.random() * 2.1;
+        sp.position.set(dist * Math.sin(ph) * Math.cos(th), dist * Math.cos(ph), dist * Math.sin(ph) * Math.sin(th)); sp.scale.set(sz, sz, 1); nebulaWebGroup.add(sp);
+      }
+
+      const axesGroup = new THREE.Group(); axesGroup.visible = state.layers.axes; scene.add(axesGroup);
+      const rotAxisLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -11.5, 0), new THREE.Vector3(0, 11.5, 0)]), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.45, gapSize: 0.3, transparent: true, opacity: 0.65 }));
+      rotAxisLine.computeLineDistances(); axesGroup.add(rotAxisLine);
+      axesGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(8.8, 8.8, 12.5, 36, 1, true), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.08, depthWrite: false })));
+      const magAxisMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
+      const magAxisLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -12.0, 0), new THREE.Vector3(0, 12.0, 0)]), magAxisMat);
+      magAxisLine.visible = state.layers.axes; magGroup.add(magAxisLine);
+
+      function applyPalette(mode) {
+        const pal = PALETTES[mode];
+        starUniforms.uCoreHot.value.copy(pal.coreHot); starUniforms.uCoreMid.value.copy(pal.coreMid); starUniforms.uCoreCool.value.copy(pal.coreCool); starUniforms.uCoreShift.value.copy(pal.coreShift); starUniforms.uPoleColor.value.copy(pal.poleColor);
+        starUniforms.uCracks.value = mode === 'magnetar' ? 0.92 : 0.28;
+        coronaUniforms.uColor.value.copy(pal.coronaColor); haloSpriteMat.color.copy(pal.coronaColor);
+        jetUniforms.uColorInner.value.copy(pal.jetInner); jetUniforms.uColorOuter.value.copy(pal.jetOuter); jetUniforms.uColorAccent.value.copy(pal.jetAccent);
+        closedLineMat.color.copy(pal.fieldColor); closedGlowMat.color.copy(pal.fieldOpenColor); openLineMat.color.copy(pal.fieldOpenColor);
+        flareCrownMat.color.copy(pal.poleColor); jetPMat.color.copy(pal.particleColor); fieldPMat.color.copy(pal.particleColor);
+        diskUniforms.uColorInner.value.copy(pal.diskInner); diskUniforms.uColorMid.value.copy(pal.diskMid); diskUniforms.uColorOuter.value.copy(pal.diskOuter);
+        debrisMatRock.emissive.copy(pal.debrisGlow); debrisMatCrystal.emissive.copy(pal.debrisRim);
+        debrisRimLightA.color.copy(pal.debrisGlow); debrisRimLightB.color.copy(pal.debrisRim);
+        lensRingMat.uniforms.uColor.value.copy(pal.debrisGlow); lensRingMat.uniforms.uColor2.value.copy(pal.debrisRim);
+        magAxisMat.color.copy(pal.fieldOpenColor);
+        const badge = document.getElementById('mode-badge'); badge.textContent = pal.badge; badge.className = \`mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border \${pal.badgeClass}\`;
+        const dot = document.getElementById('status-dot'); dot.style.background = pal.dotColor; dot.style.boxShadow = \`0 0 10px \${pal.dotColor}\`;
+        document.getElementById('stat-bfield').textContent = pal.bfieldText; document.getElementById('stat-temp').textContent = pal.tempText; updatePeriodStat();
+        const isCut = mode === 'cutaway';
+        starMeshFull.visible = !isCut; cutawayGroup.visible = isCut; haloSprite.visible = !isCut; flareCrownSprite.visible = !isCut;
+        document.getElementById('cutaway-legend').classList.toggle('hidden', !isCut);
+        if (isCut) { jetGroup.visible = false; fieldGroup.visible = state.layers.field; particleGroup.visible = false; setCameraPreset('cutaway'); }
+        else { jetGroup.visible = state.layers.jets; fieldGroup.visible = state.layers.field; particleGroup.visible = state.layers.particles; }
+      }
+      function updatePeriodStat() {
+        const p = PALETTES[state.mode].basePeriodMs / Math.max(0.05, state.spinSpeed);
+        document.getElementById('stat-period').textContent = p >= 1000 ? \`\${(p / 1000).toFixed(2)} s\` : \`\${p.toFixed(1)} ms\`;
+      }
+      function setCameraPreset(preset) {
+        orbit.targetLook.set(0, 0, 0);
+        if (preset === 'overview') { orbit.targetTheta = 0.68; orbit.targetPhi = 1.14; orbit.targetRadius = 21.5; }
+        else if (preset === 'surface') { orbit.targetTheta = 0.55; orbit.targetPhi = 1.25; orbit.targetRadius = 5.6; }
+        else if (preset === 'pole') { orbit.targetTheta = 0.0; orbit.targetPhi = 0.24; orbit.targetRadius = 12.2; }
+        else if (preset === 'cutaway') { orbit.targetTheta = 0.85; orbit.targetPhi = 1.22; orbit.targetRadius = 6.8; }
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); state.mode = btn.dataset.mode;
+        if (state.mode === 'magnetar') { state.intensity = Math.max(state.intensity, 1.3); document.getElementById('jet-intensity').value = state.intensity; document.getElementById('jet-intensity-val').textContent = \`\${state.intensity.toFixed(2)}×\`; }
+        applyPalette(state.mode);
+      }));
+      document.getElementById('spin-speed').addEventListener('input', (e) => { state.spinSpeed = parseFloat(e.target.value); document.getElementById('spin-speed-val').textContent = \`\${state.spinSpeed.toFixed(2)}×\`; updatePeriodStat(); });
+      document.getElementById('mag-tilt').addEventListener('input', (e) => { state.magTiltDeg = parseFloat(e.target.value); document.getElementById('mag-tilt-val').textContent = \`\${state.magTiltDeg}°\`; magGroup.rotation.z = THREE.MathUtils.degToRad(state.magTiltDeg); });
+      document.getElementById('jet-intensity').addEventListener('input', (e) => {
+        state.intensity = parseFloat(e.target.value); document.getElementById('jet-intensity-val').textContent = \`\${state.intensity.toFixed(2)}×\`;
+        starUniforms.uIntensity.value = coronaUniforms.uIntensity.value = jetUniforms.uIntensity.value = diskUniforms.uIntensity.value = state.intensity;
+        haloSpriteMat.opacity = Math.min(0.65, 0.22 + state.intensity * 0.16);
+      });
+      document.querySelectorAll('.toggle-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const layer = btn.dataset.layer; state.layers[layer] = !state.layers[layer]; btn.classList.toggle('active', state.layers[layer]);
+        if (layer === 'jets' && state.mode !== 'cutaway') jetGroup.visible = state.layers.jets;
+        else if (layer === 'field') fieldGroup.visible = state.layers.field;
+        else if (layer === 'particles' && state.mode !== 'cutaway') particleGroup.visible = state.layers.particles;
+        else if (layer === 'debris') debrisGroup.visible = state.layers.debris;
+        else if (layer === 'nebulaWeb') nebulaWebGroup.visible = state.layers.nebulaWeb;
+        else if (layer === 'disk') diskGroup.visible = state.layers.disk;
+        else if (layer === 'axes') { axesGroup.visible = state.layers.axes; magAxisLine.visible = state.layers.axes; }
+      }));
+      document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'cutaway' && state.mode !== 'cutaway') { state.mode = 'cutaway'; document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'cutaway')); applyPalette('cutaway'); }
+        else setCameraPreset(preset);
+      }));
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      function togglePause() { state.paused = !state.paused; playPauseBtn.textContent = state.paused ? 'Tiếp tục' : 'Tạm dừng'; }
+      playPauseBtn.addEventListener('click', togglePause);
+      document.getElementById('reset-cam-btn').addEventListener('click', () => setCameraPreset(state.mode === 'cutaway' ? 'cutaway' : 'overview'));
+      const panel = document.getElementById('control-panel'), openBtn = document.getElementById('open-panel-btn');
+      document.getElementById('close-panel-btn').addEventListener('click', () => { panel.classList.add('hidden'); openBtn.classList.remove('hidden'); });
+      openBtn.addEventListener('click', () => { panel.classList.remove('hidden'); openBtn.classList.add('hidden'); });
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+        else if (e.key === 'r' || e.key === 'R') setCameraPreset(state.mode === 'cutaway' ? 'cutaway' : 'overview');
+        else if (e.key === '1') setCameraPreset('overview'); else if (e.key === '2') setCameraPreset('surface'); else if (e.key === '3') setCameraPreset('pole');
+        else if (e.key === '4') { state.mode = 'cutaway'; document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'cutaway')); applyPalette('cutaway'); }
+      });
+      window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+      let lastTime = performance.now(), simTime = 0;
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+        if (!state.paused) {
+          simTime += dt;
+          spinGroup.rotation.y += state.mode !== 'cutaway' ? dt * state.spinSpeed * (state.mode === 'magnetar' ? 0.45 : 1.15) : dt * 0.08 * state.spinSpeed;
+          starUniforms.uTime.value = jetUniforms.uTime.value = diskUniforms.uTime.value = simTime;
+          const pulse = 1.0 + Math.sin(simTime * (state.mode === 'magnetar' ? 3.5 : 8.0)) * 0.06;
+          flareN.scale.set(2.3 * pulse * state.intensity, 2.3 * pulse * state.intensity, 1); flareS.scale.set(2.3 * pulse * state.intensity, 2.3 * pulse * state.intensity, 1);
+          bgGroup.rotation.y += dt * 0.004; rippleUniforms.uTime.value = webShellUniforms.uTime.value = simTime;
+          cosmicSkyDome.rotation.y += dt * 0.0022; wispCloud.rotation.y += dt * 0.0065;
+          updateParticles(dt); updateDiskParticles(dt); updateDebris(dt);
+        }
+        updateCamera(dt); lensRing.quaternion.copy(camera.quaternion); renderer.render(scene, camera);
+      }
+      updatePeriodStat(); updateParticles(0.016); updateDiskParticles(0.016); updateDebris(0.016); requestAnimationFrame(animate);
+    })();
+  <\/script>
+</body>
+</html>`;
+        })();
+    </script>
+</body>
+</html>
